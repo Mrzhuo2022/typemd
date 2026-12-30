@@ -1,0 +1,99 @@
+const { _electron } = require('playwright-core')
+const fs = require('node:fs/promises'),
+  os = require('node:os'),
+  path = require('node:path')
+async function launch(t, file, content, existing) {
+  const root =
+    existing || (await fs.mkdtemp(path.join(os.tmpdir(), 'typemd-app-')))
+  const doc = file && path.join(root, file)
+  if (doc) await fs.writeFile(doc, content)
+  const start = Date.now(),
+    app = await _electron.launch({
+      ...(process.env.TEST_EXECUTABLE
+        ? { executablePath: process.env.TEST_EXECUTABLE }
+        : {}),
+      args: [
+        '--user-data-dir=' + root,
+        ...(process.env.TEST_EXECUTABLE ? [] : ['.']),
+        ...(doc ? [doc] : []),
+      ],
+      timeout: 20000,
+    })
+  t.after(async () => {
+    await app.evaluate(({ app }) => app.exit(0)).catch(() => {})
+    if (!existing)
+      await fs
+        .rm(root, {
+          recursive: true,
+          force: true,
+          maxRetries: 5,
+          retryDelay: 250,
+        })
+        .catch(() => {})
+  })
+  const win = await app.firstWindow()
+  win.setDefaultTimeout(5000)
+  const err = []
+  win.on('pageerror', (e) => err.push(e.message))
+  win.on('console', (m) => {
+    if (m.type() === 'error') err.push(m.text().slice(0, 300))
+  })
+  await win.waitForSelector('.cm-content')
+  await win.waitForFunction(
+    () => document.getElementById('counts').textContent.length > 0,
+  )
+  const ms = Date.now() - start
+  const press = (k) =>
+    win.keyboard.press(
+      process.platform === 'darwin'
+        ? (
+            {
+              'Control+p': 'Meta+Shift+o',
+              'Control+t': 'Meta+Alt+t',
+              'Control+Shift+o': 'Meta+Alt+Shift+o',
+              'Control+Shift+k': 'Meta+Alt+c',
+              'Control+Shift+m': 'Meta+Alt+b',
+              F3: 'Meta+g',
+              'Shift+F3': 'Meta+Shift+g',
+            }[k] ?? k
+          )
+            .replace('Control+End', 'Meta+ArrowDown')
+            .replace('Control+Home', 'Meta+ArrowUp')
+            .replace('Control+', 'Meta+')
+            .replace('Shift+Home', 'Shift+Meta+ArrowLeft')
+        : k,
+    )
+  const action = (name, data) =>
+    win.evaluate(
+      ([name, data]) =>
+        window.dispatchEvent(
+          new CustomEvent('action', { detail: { name, data } }),
+        ),
+      [name, data],
+    )
+  const saveTo = (target) =>
+    app.evaluate(
+      ({ dialog }, filePath) => {
+        dialog.showSaveDialog = async () => ({ filePath })
+      },
+      path.join(root, target),
+    )
+  const read = (target) => fs.readFile(path.join(root, target), 'utf8')
+  const until = async (target, part) => {
+    const end = Date.now() + 12000
+    while (Date.now() < end) {
+      if ((await read(target).catch(() => '')).includes(part)) return
+      await win.waitForTimeout(100)
+    }
+    throw Error(
+      'Not written: ' +
+        target +
+        ' / ' +
+        (await win.locator('#notice').textContent()) +
+        ' ' +
+        JSON.stringify(err),
+    )
+  }
+  return { app, win, err, ms, press, action, saveTo, read, until, root, doc }
+}
+module.exports = { launch }

@@ -1,0 +1,3146 @@
+{
+  "versions": [
+    "0.7.0",
+    "0.8.0"
+  ],
+  "platform": "Windows x64",
+  "units": {
+    "time": "ms",
+    "memory": "MiB",
+    "mem": [
+      "process",
+      "workingSet",
+      "private"
+    ],
+    "dom": [
+      "p50Approx",
+      "p95",
+      "max"
+    ],
+    "frame": [
+      "p50Approx",
+      "p95",
+      "max"
+    ],
+    "timing": [
+      "event",
+      "samples",
+      "median",
+      "p95",
+      "max"
+    ],
+    "hardware": "requested override only, accelerated is the actual setting where available",
+    "which": "index in versions",
+    "wheel": "CSS pixels, intervals in ms. Each run uses 100 Playwright mouse.wheel events of 110 CSS px. Frame intervals include stationary frames in the scrolling period."
+  },
+  "results": [
+    {
+      "which": 0,
+      "round": 1,
+      "script": "performance",
+      "hardware": false,
+      "bytes": 2552,
+      "lines": 43,
+      "startup": 693,
+      "mem": [
+        [
+          "Browser",
+          131,
+          80
+        ],
+        [
+          "GPU",
+          111,
+          15
+        ],
+        [
+          "Utility",
+          80,
+          12
+        ],
+        [
+          "Tab",
+          138,
+          60
+        ]
+      ],
+      "measure": {
+        "samples": 50,
+        "dom": [
+          2.1,
+          6.3,
+          12.1
+        ],
+        "frame": [
+          3.2,
+          7.7,
+          14.2
+        ],
+        "mounted": 43
+      },
+      "err": []
+    },
+    {
+      "which": 0,
+      "round": 1,
+      "script": "performance",
+      "hardware": false,
+      "bytes": 3831390,
+      "lines": 63001,
+      "startup": 712,
+      "mem": [
+        [
+          "Browser",
+          137,
+          88
+        ],
+        [
+          "GPU",
+          111,
+          15
+        ],
+        [
+          "Utility",
+          80,
+          12
+        ],
+        [
+          "Tab",
+          168,
+          90
+        ]
+      ],
+      "measure": {
+        "samples": 50,
+        "dom": [
+          3.4,
+          9,
+          11.6
+        ],
+        "frame": [
+          4.7,
+          10.4,
+          12.7
+        ],
+        "mounted": 55
+      },
+      "err": []
+    },
+    {
+      "which": 1,
+      "round": 1,
+      "script": "performance",
+      "hardware": false,
+      "bytes": 2552,
+      "lines": 43,
+      "startup": 689,
+      "mem": [
+        [
+          "Browser",
+          108,
+          84
+        ],
+        [
+          "GPU",
+          73,
+          15
+        ],
+        [
+          "Utility",
+          42,
+          12
+        ],
+        [
+          "Tab",
+          123,
+          54
+        ]
+      ],
+      "measure": {
+        "samples": 50,
+        "dom": [
+          3.1,
+          6.4,
+          9.4
+        ],
+        "frame": [
+          4.9,
+          8.8,
+          11.9
+        ],
+        "mounted": 43
+      },
+      "err": []
+    },
+    {
+      "which": 1,
+      "round": 1,
+      "script": "performance",
+      "hardware": false,
+      "bytes": 3831390,
+      "lines": 63001,
+      "startup": 718,
+      "mem": [
+        [
+          "Browser",
+          112,
+          89
+        ],
+        [
+          "GPU",
+          73,
+          15
+        ],
+        [
+          "Utility",
+          42,
+          12
+        ],
+        [
+          "Tab",
+          145,
+          73
+        ]
+      ],
+      "measure": {
+        "samples": 50,
+        "dom": [
+          4.2,
+          8.3,
+          10.3
+        ],
+        "frame": [
+          6.3,
+          10,
+          14.4
+        ],
+        "mounted": 55
+      },
+      "err": []
+    },
+    {
+      "which": 1,
+      "round": 1,
+      "script": "navigation-bench",
+      "hardware": false,
+      "bytes": 486110,
+      "ready": 757,
+      "nodes": {
+        "outline": 41,
+        "toc": 34,
+        "dom": 508
+      },
+      "rendererPrivateMiB": 69,
+      "inputMedian": "8.8",
+      "inputP95": "10.3",
+      "endJump": 20
+    },
+    {
+      "which": 1,
+      "round": 2,
+      "script": "performance",
+      "hardware": false,
+      "bytes": 2552,
+      "lines": 43,
+      "startup": 683,
+      "mem": [
+        [
+          "Browser",
+          105,
+          79
+        ],
+        [
+          "GPU",
+          73,
+          15
+        ],
+        [
+          "Utility",
+          42,
+          12
+        ],
+        [
+          "Tab",
+          120,
+          49
+        ]
+      ],
+      "measure": {
+        "samples": 50,
+        "dom": [
+          5.5,
+          7.5,
+          13.3
+        ],
+        "frame": [
+          6.9,
+          8.9,
+          15.3
+        ],
+        "mounted": 43
+      },
+      "err": []
+    },
+    {
+      "which": 1,
+      "round": 2,
+      "script": "performance",
+      "hardware": false,
+      "bytes": 3831390,
+      "lines": 63001,
+      "startup": 738,
+      "mem": [
+        [
+          "Browser",
+          112,
+          88
+        ],
+        [
+          "GPU",
+          73,
+          15
+        ],
+        [
+          "Utility",
+          42,
+          12
+        ],
+        [
+          "Tab",
+          146,
+          76
+        ]
+      ],
+      "measure": {
+        "samples": 50,
+        "dom": [
+          5.6,
+          9.9,
+          10
+        ],
+        "frame": [
+          7.7,
+          11.8,
+          13.1
+        ],
+        "mounted": 55
+      },
+      "err": []
+    },
+    {
+      "which": 1,
+      "round": 2,
+      "script": "navigation-bench",
+      "hardware": false,
+      "bytes": 486110,
+      "ready": 745,
+      "nodes": {
+        "outline": 41,
+        "toc": 34,
+        "dom": 508
+      },
+      "rendererPrivateMiB": 68,
+      "inputMedian": "8.1",
+      "inputP95": "13.2",
+      "endJump": 14
+    },
+    {
+      "which": 0,
+      "round": 2,
+      "script": "performance",
+      "hardware": false,
+      "bytes": 2552,
+      "lines": 43,
+      "startup": 683,
+      "mem": [
+        [
+          "Browser",
+          131,
+          80
+        ],
+        [
+          "GPU",
+          111,
+          15
+        ],
+        [
+          "Utility",
+          80,
+          12
+        ],
+        [
+          "Tab",
+          136,
+          56
+        ]
+      ],
+      "measure": {
+        "samples": 50,
+        "dom": [
+          2.4,
+          5,
+          7
+        ],
+        "frame": [
+          3.9,
+          7,
+          8.9
+        ],
+        "mounted": 43
+      },
+      "err": []
+    },
+    {
+      "which": 0,
+      "round": 2,
+      "script": "performance",
+      "hardware": false,
+      "bytes": 3831390,
+      "lines": 63001,
+      "startup": 704,
+      "mem": [
+        [
+          "Browser",
+          132,
+          83
+        ],
+        [
+          "GPU",
+          111,
+          15
+        ],
+        [
+          "Utility",
+          80,
+          12
+        ],
+        [
+          "Tab",
+          169,
+          90
+        ]
+      ],
+      "measure": {
+        "samples": 50,
+        "dom": [
+          5.8,
+          9.1,
+          9.5
+        ],
+        "frame": [
+          7.4,
+          10.9,
+          12.8
+        ],
+        "mounted": 55
+      },
+      "err": []
+    },
+    {
+      "which": 0,
+      "round": 3,
+      "script": "performance",
+      "hardware": false,
+      "bytes": 2552,
+      "lines": 43,
+      "startup": 687,
+      "mem": [
+        [
+          "Browser",
+          131,
+          80
+        ],
+        [
+          "GPU",
+          112,
+          15
+        ],
+        [
+          "Utility",
+          80,
+          12
+        ],
+        [
+          "Tab",
+          137,
+          57
+        ]
+      ],
+      "measure": {
+        "samples": 50,
+        "dom": [
+          2.3,
+          5.3,
+          6.7
+        ],
+        "frame": [
+          3.3,
+          7.1,
+          8.3
+        ],
+        "mounted": 43
+      },
+      "err": []
+    },
+    {
+      "which": 0,
+      "round": 3,
+      "script": "performance",
+      "hardware": false,
+      "bytes": 3831390,
+      "lines": 63001,
+      "startup": 709,
+      "mem": [
+        [
+          "Browser",
+          137,
+          89
+        ],
+        [
+          "GPU",
+          111,
+          15
+        ],
+        [
+          "Utility",
+          80,
+          12
+        ],
+        [
+          "Tab",
+          169,
+          91
+        ]
+      ],
+      "measure": {
+        "samples": 50,
+        "dom": [
+          5.6,
+          8,
+          8.2
+        ],
+        "frame": [
+          7.2,
+          9.7,
+          11.7
+        ],
+        "mounted": 55
+      },
+      "err": []
+    },
+    {
+      "which": 1,
+      "round": 3,
+      "script": "performance",
+      "hardware": false,
+      "bytes": 2552,
+      "lines": 43,
+      "startup": 692,
+      "mem": [
+        [
+          "Browser",
+          107,
+          84
+        ],
+        [
+          "GPU",
+          72,
+          15
+        ],
+        [
+          "Utility",
+          42,
+          12
+        ],
+        [
+          "Tab",
+          121,
+          50
+        ]
+      ],
+      "measure": {
+        "samples": 50,
+        "dom": [
+          3.3,
+          7.4,
+          8.3
+        ],
+        "frame": [
+          4.9,
+          9.6,
+          11.3
+        ],
+        "mounted": 43
+      },
+      "err": []
+    },
+    {
+      "which": 1,
+      "round": 3,
+      "script": "performance",
+      "hardware": false,
+      "bytes": 3831390,
+      "lines": 63001,
+      "startup": 736,
+      "mem": [
+        [
+          "Browser",
+          110,
+          84
+        ],
+        [
+          "GPU",
+          73,
+          15
+        ],
+        [
+          "Utility",
+          42,
+          12
+        ],
+        [
+          "Tab",
+          143,
+          70
+        ]
+      ],
+      "measure": {
+        "samples": 50,
+        "dom": [
+          4.3,
+          10.4,
+          13.4
+        ],
+        "frame": [
+          6.3,
+          13,
+          16
+        ],
+        "mounted": 55
+      },
+      "err": []
+    },
+    {
+      "which": 1,
+      "round": 3,
+      "script": "navigation-bench",
+      "hardware": false,
+      "bytes": 486110,
+      "ready": 782,
+      "nodes": {
+        "outline": 41,
+        "toc": 34,
+        "dom": 508
+      },
+      "rendererPrivateMiB": 68,
+      "inputMedian": "7.1",
+      "inputP95": "14.3",
+      "endJump": 23
+    },
+    {
+      "which": 0,
+      "round": 1,
+      "script": "typing-bench",
+      "hardware": false,
+      "bytes": 4014090,
+      "points": [
+        {
+          "total": 159,
+          "js": 7,
+          "Browser": 80,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 52
+        },
+        {
+          "total": 202,
+          "js": 19,
+          "Browser": 78,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 97
+        },
+        {
+          "total": 192,
+          "js": 19,
+          "Browser": 78,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 87
+        },
+        {
+          "total": 211,
+          "js": 20,
+          "Browser": 81,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 103
+        },
+        {
+          "total": 201,
+          "js": 20,
+          "Browser": 82,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 92
+        },
+        {
+          "total": 221,
+          "js": 20,
+          "Browser": 86,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 108
+        },
+        {
+          "total": 211,
+          "js": 20,
+          "Browser": 86,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 98
+        },
+        {
+          "total": 239,
+          "js": 31,
+          "Browser": 90,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 122
+        },
+        {
+          "total": 257,
+          "js": 19,
+          "Browser": 93,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 137
+        }
+      ],
+      "timing": [
+        [
+          "keys",
+          60,
+          4.2,
+          8.8,
+          9.5
+        ],
+        [
+          "moves",
+          60,
+          2.9,
+          3.7,
+          4
+        ]
+      ],
+      "scroll": {
+        "distance": 12257,
+        "p50": 7,
+        "p95": 14,
+        "p99": 14.7,
+        "max": 14.7,
+        "over10": 26,
+        "over25": 0
+      },
+      "accelerated": false
+    },
+    {
+      "script": "typing-bench",
+      "which": 0,
+      "round": 1,
+      "hardware": true,
+      "bytes": 4014090,
+      "points": [
+        {
+          "total": 260,
+          "js": 7,
+          "Browser": 85,
+          "GPU": 108,
+          "Utility": 12,
+          "Tab": 55
+        },
+        {
+          "total": 334,
+          "js": 18,
+          "Browser": 86,
+          "GPU": 134,
+          "Utility": 12,
+          "Tab": 102
+        },
+        {
+          "total": 324,
+          "js": 19,
+          "Browser": 86,
+          "GPU": 134,
+          "Utility": 12,
+          "Tab": 92
+        },
+        {
+          "total": 343,
+          "js": 20,
+          "Browser": 90,
+          "GPU": 134,
+          "Utility": 12,
+          "Tab": 107
+        },
+        {
+          "total": 333,
+          "js": 20,
+          "Browser": 90,
+          "GPU": 134,
+          "Utility": 12,
+          "Tab": 97
+        },
+        {
+          "total": 355,
+          "js": 20,
+          "Browser": 95,
+          "GPU": 134,
+          "Utility": 12,
+          "Tab": 114
+        },
+        {
+          "total": 345,
+          "js": 20,
+          "Browser": 95,
+          "GPU": 135,
+          "Utility": 12,
+          "Tab": 103
+        },
+        {
+          "total": 390,
+          "js": 31,
+          "Browser": 99,
+          "GPU": 151,
+          "Utility": 12,
+          "Tab": 128
+        },
+        {
+          "total": 400,
+          "js": 31,
+          "Browser": 97,
+          "GPU": 151,
+          "Utility": 12,
+          "Tab": 140
+        }
+      ],
+      "timing": [
+        [
+          "keys",
+          60,
+          3,
+          7.5,
+          8.3
+        ],
+        [
+          "moves",
+          60,
+          1.6,
+          2.8,
+          3.3
+        ]
+      ],
+      "scroll": {
+        "distance": 12311,
+        "p50": 6.9,
+        "p95": 7,
+        "p99": 7.1,
+        "max": 7.1,
+        "over10": 0,
+        "over25": 0
+      },
+      "accelerated": true
+    },
+    {
+      "which": 0,
+      "round": 1,
+      "script": "media-bench",
+      "hardware": false,
+      "samples": [
+        {
+          "stage": "welcome",
+          "diagram": 0,
+          "total": 172,
+          "Browser": 77,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 68
+        },
+        {
+          "stage": "diagram",
+          "diagram": 1,
+          "total": 190,
+          "Browser": 80,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 83
+        },
+        {
+          "stage": "picture0",
+          "diagram": 0,
+          "total": 305,
+          "Browser": 137,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 141
+        },
+        {
+          "stage": "picture1",
+          "diagram": 0,
+          "total": 346,
+          "Browser": 173,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 146
+        }
+      ]
+    },
+    {
+      "which": 1,
+      "round": 1,
+      "script": "typing-bench",
+      "hardware": false,
+      "bytes": 4014090,
+      "points": [
+        {
+          "total": 155,
+          "js": 7,
+          "Browser": 79,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 49
+        },
+        {
+          "total": 183,
+          "js": 12,
+          "Browser": 77,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 79
+        },
+        {
+          "total": 172,
+          "js": 12,
+          "Browser": 77,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 68
+        },
+        {
+          "total": 194,
+          "js": 17,
+          "Browser": 80,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 87
+        },
+        {
+          "total": 182,
+          "js": 16,
+          "Browser": 80,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 75
+        },
+        {
+          "total": 199,
+          "js": 16,
+          "Browser": 84,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 88
+        },
+        {
+          "total": 188,
+          "js": 16,
+          "Browser": 85,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 76
+        },
+        {
+          "total": 203,
+          "js": 12,
+          "Browser": 89,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 87
+        },
+        {
+          "total": 214,
+          "js": 17,
+          "Browser": 92,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 95
+        }
+      ],
+      "timing": [
+        [
+          "keys",
+          60,
+          2.6,
+          4,
+          10.9
+        ],
+        [
+          "moves",
+          60,
+          0.6,
+          0.7,
+          1.4
+        ]
+      ],
+      "scroll": {
+        "distance": 12311,
+        "p50": 7,
+        "p95": 13.9,
+        "p99": 14,
+        "max": 14.1,
+        "over10": 19,
+        "over25": 0
+      },
+      "accelerated": false
+    },
+    {
+      "script": "typing-bench",
+      "which": 1,
+      "round": 1,
+      "hardware": true,
+      "bytes": 4014090,
+      "points": [
+        {
+          "total": 234,
+          "js": 8,
+          "Browser": 79,
+          "GPU": 98,
+          "Utility": 12,
+          "Tab": 45
+        },
+        {
+          "total": 320,
+          "js": 19,
+          "Browser": 78,
+          "GPU": 133,
+          "Utility": 12,
+          "Tab": 97
+        },
+        {
+          "total": 306,
+          "js": 19,
+          "Browser": 78,
+          "GPU": 133,
+          "Utility": 12,
+          "Tab": 83
+        },
+        {
+          "total": 337,
+          "js": 26,
+          "Browser": 81,
+          "GPU": 137,
+          "Utility": 12,
+          "Tab": 107
+        },
+        {
+          "total": 323,
+          "js": 26,
+          "Browser": 81,
+          "GPU": 137,
+          "Utility": 12,
+          "Tab": 93
+        },
+        {
+          "total": 342,
+          "js": 26,
+          "Browser": 85,
+          "GPU": 137,
+          "Utility": 12,
+          "Tab": 108
+        },
+        {
+          "total": 327,
+          "js": 26,
+          "Browser": 85,
+          "GPU": 137,
+          "Utility": 12,
+          "Tab": 93
+        },
+        {
+          "total": 357,
+          "js": 14,
+          "Browser": 90,
+          "GPU": 151,
+          "Utility": 12,
+          "Tab": 104
+        },
+        {
+          "total": 371,
+          "js": 19,
+          "Browser": 93,
+          "GPU": 150,
+          "Utility": 12,
+          "Tab": 116
+        }
+      ],
+      "timing": [
+        [
+          "keys",
+          60,
+          5.6,
+          7.2,
+          8.2
+        ],
+        [
+          "moves",
+          60,
+          1.6,
+          2.1,
+          7.1
+        ]
+      ],
+      "scroll": {
+        "distance": 12311,
+        "p50": 6.9,
+        "p95": 7.1,
+        "p99": 7.1,
+        "max": 7.1,
+        "over10": 0,
+        "over25": 0
+      },
+      "accelerated": true
+    },
+    {
+      "which": 1,
+      "round": 1,
+      "script": "media-bench",
+      "hardware": false,
+      "samples": [
+        {
+          "stage": "welcome",
+          "diagram": 0,
+          "total": 166,
+          "Browser": 79,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 60
+        },
+        {
+          "stage": "diagram",
+          "diagram": 1,
+          "total": 175,
+          "Browser": 79,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 69
+        },
+        {
+          "stage": "picture0",
+          "diagram": 0,
+          "total": 227,
+          "Browser": 115,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 85
+        },
+        {
+          "stage": "picture1",
+          "diagram": 0,
+          "total": 188,
+          "Browser": 91,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 70
+        }
+      ]
+    },
+    {
+      "which": 1,
+      "round": 2,
+      "script": "typing-bench",
+      "hardware": false,
+      "bytes": 4014090,
+      "points": [
+        {
+          "total": 154,
+          "js": 7,
+          "Browser": 84,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 43
+        },
+        {
+          "total": 185,
+          "js": 12,
+          "Browser": 83,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 75
+        },
+        {
+          "total": 173,
+          "js": 12,
+          "Browser": 83,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 63
+        },
+        {
+          "total": 194,
+          "js": 16,
+          "Browser": 86,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 81
+        },
+        {
+          "total": 183,
+          "js": 16,
+          "Browser": 86,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 70
+        },
+        {
+          "total": 200,
+          "js": 16,
+          "Browser": 90,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 83
+        },
+        {
+          "total": 188,
+          "js": 16,
+          "Browser": 90,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 71
+        },
+        {
+          "total": 201,
+          "js": 12,
+          "Browser": 94,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 80
+        },
+        {
+          "total": 214,
+          "js": 17,
+          "Browser": 97,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 90
+        }
+      ],
+      "timing": [
+        [
+          "keys",
+          60,
+          6.6,
+          9.6,
+          10.9
+        ],
+        [
+          "moves",
+          60,
+          1.5,
+          2.1,
+          3.6
+        ]
+      ],
+      "scroll": {
+        "distance": 12257,
+        "p50": 7,
+        "p95": 14.1,
+        "p99": 14.5,
+        "max": 20.5,
+        "over10": 23,
+        "over25": 0
+      },
+      "accelerated": false
+    },
+    {
+      "script": "typing-bench",
+      "which": 1,
+      "round": 2,
+      "hardware": true,
+      "bytes": 4014090,
+      "points": [
+        {
+          "total": 240,
+          "js": 8,
+          "Browser": 84,
+          "GPU": 98,
+          "Utility": 12,
+          "Tab": 46
+        },
+        {
+          "total": 325,
+          "js": 19,
+          "Browser": 83,
+          "GPU": 133,
+          "Utility": 12,
+          "Tab": 97
+        },
+        {
+          "total": 312,
+          "js": 19,
+          "Browser": 83,
+          "GPU": 133,
+          "Utility": 12,
+          "Tab": 84
+        },
+        {
+          "total": 345,
+          "js": 26,
+          "Browser": 86,
+          "GPU": 138,
+          "Utility": 12,
+          "Tab": 109
+        },
+        {
+          "total": 331,
+          "js": 26,
+          "Browser": 86,
+          "GPU": 138,
+          "Utility": 12,
+          "Tab": 95
+        },
+        {
+          "total": 350,
+          "js": 26,
+          "Browser": 91,
+          "GPU": 138,
+          "Utility": 12,
+          "Tab": 109
+        },
+        {
+          "total": 335,
+          "js": 26,
+          "Browser": 91,
+          "GPU": 138,
+          "Utility": 12,
+          "Tab": 94
+        },
+        {
+          "total": 361,
+          "js": 14,
+          "Browser": 94,
+          "GPU": 151,
+          "Utility": 12,
+          "Tab": 104
+        },
+        {
+          "total": 377,
+          "js": 19,
+          "Browser": 97,
+          "GPU": 151,
+          "Utility": 12,
+          "Tab": 117
+        }
+      ],
+      "timing": [
+        [
+          "keys",
+          60,
+          5.9,
+          7.7,
+          10.2
+        ],
+        [
+          "moves",
+          60,
+          1.6,
+          2.2,
+          7.3
+        ]
+      ],
+      "scroll": {
+        "distance": 12311,
+        "p50": 6.9,
+        "p95": 7,
+        "p99": 7.1,
+        "max": 7.2,
+        "over10": 0,
+        "over25": 0
+      },
+      "accelerated": true
+    },
+    {
+      "which": 1,
+      "round": 2,
+      "script": "media-bench",
+      "hardware": false,
+      "samples": [
+        {
+          "stage": "welcome",
+          "diagram": 0,
+          "total": 168,
+          "Browser": 81,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 60
+        },
+        {
+          "stage": "diagram",
+          "diagram": 1,
+          "total": 176,
+          "Browser": 80,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 69
+        },
+        {
+          "stage": "picture0",
+          "diagram": 0,
+          "total": 225,
+          "Browser": 113,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 85
+        },
+        {
+          "stage": "picture1",
+          "diagram": 0,
+          "total": 197,
+          "Browser": 100,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 70
+        }
+      ]
+    },
+    {
+      "which": 0,
+      "round": 2,
+      "script": "typing-bench",
+      "hardware": false,
+      "bytes": 4014090,
+      "points": [
+        {
+          "total": 158,
+          "js": 7,
+          "Browser": 80,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 51
+        },
+        {
+          "total": 201,
+          "js": 18,
+          "Browser": 78,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 96
+        },
+        {
+          "total": 192,
+          "js": 19,
+          "Browser": 79,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 86
+        },
+        {
+          "total": 211,
+          "js": 20,
+          "Browser": 82,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 102
+        },
+        {
+          "total": 200,
+          "js": 20,
+          "Browser": 81,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 92
+        },
+        {
+          "total": 219,
+          "js": 20,
+          "Browser": 85,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 107
+        },
+        {
+          "total": 210,
+          "js": 20,
+          "Browser": 86,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 97
+        },
+        {
+          "total": 240,
+          "js": 31,
+          "Browser": 90,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 123
+        },
+        {
+          "total": 255,
+          "js": 31,
+          "Browser": 93,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 135
+        }
+      ],
+      "timing": [
+        [
+          "keys",
+          60,
+          6.6,
+          10.5,
+          11.6
+        ],
+        [
+          "moves",
+          60,
+          2.3,
+          3,
+          4
+        ]
+      ],
+      "scroll": {
+        "distance": 12257,
+        "p50": 7,
+        "p95": 14,
+        "p99": 14.8,
+        "max": 20.4,
+        "over10": 23,
+        "over25": 0
+      },
+      "accelerated": false
+    },
+    {
+      "script": "typing-bench",
+      "which": 0,
+      "round": 2,
+      "hardware": true,
+      "bytes": 4014090,
+      "points": [
+        {
+          "total": 253,
+          "js": 7,
+          "Browser": 79,
+          "GPU": 107,
+          "Utility": 12,
+          "Tab": 55
+        },
+        {
+          "total": 328,
+          "js": 19,
+          "Browser": 80,
+          "GPU": 134,
+          "Utility": 12,
+          "Tab": 102
+        },
+        {
+          "total": 318,
+          "js": 19,
+          "Browser": 81,
+          "GPU": 134,
+          "Utility": 12,
+          "Tab": 91
+        },
+        {
+          "total": 339,
+          "js": 20,
+          "Browser": 85,
+          "GPU": 134,
+          "Utility": 12,
+          "Tab": 108
+        },
+        {
+          "total": 328,
+          "js": 20,
+          "Browser": 85,
+          "GPU": 134,
+          "Utility": 12,
+          "Tab": 97
+        },
+        {
+          "total": 348,
+          "js": 20,
+          "Browser": 89,
+          "GPU": 134,
+          "Utility": 12,
+          "Tab": 113
+        },
+        {
+          "total": 339,
+          "js": 20,
+          "Browser": 90,
+          "GPU": 134,
+          "Utility": 12,
+          "Tab": 103
+        },
+        {
+          "total": 386,
+          "js": 31,
+          "Browser": 94,
+          "GPU": 152,
+          "Utility": 12,
+          "Tab": 128
+        },
+        {
+          "total": 396,
+          "js": 31,
+          "Browser": 92,
+          "GPU": 152,
+          "Utility": 12,
+          "Tab": 140
+        }
+      ],
+      "timing": [
+        [
+          "keys",
+          60,
+          6.4,
+          9.9,
+          13.5
+        ],
+        [
+          "moves",
+          60,
+          2.2,
+          3.1,
+          3.4
+        ]
+      ],
+      "scroll": {
+        "distance": 12311,
+        "p50": 6.9,
+        "p95": 7,
+        "p99": 7.2,
+        "max": 14.3,
+        "over10": 1,
+        "over25": 0
+      },
+      "accelerated": true
+    },
+    {
+      "which": 0,
+      "round": 2,
+      "script": "media-bench",
+      "hardware": false,
+      "samples": [
+        {
+          "stage": "welcome",
+          "diagram": 0,
+          "total": 167,
+          "Browser": 78,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 62
+        },
+        {
+          "stage": "diagram",
+          "diagram": 1,
+          "total": 184,
+          "Browser": 80,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 77
+        },
+        {
+          "stage": "picture0",
+          "diagram": 0,
+          "total": 299,
+          "Browser": 138,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 134
+        },
+        {
+          "stage": "picture1",
+          "diagram": 0,
+          "total": 341,
+          "Browser": 174,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 140
+        }
+      ]
+    },
+    {
+      "which": 0,
+      "round": 3,
+      "script": "typing-bench",
+      "hardware": false,
+      "bytes": 4014090,
+      "points": [
+        {
+          "total": 163,
+          "js": 7,
+          "Browser": 80,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 56
+        },
+        {
+          "total": 209,
+          "js": 18,
+          "Browser": 81,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 101
+        },
+        {
+          "total": 199,
+          "js": 19,
+          "Browser": 81,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 91
+        },
+        {
+          "total": 219,
+          "js": 20,
+          "Browser": 85,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 107
+        },
+        {
+          "total": 210,
+          "js": 20,
+          "Browser": 86,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 97
+        },
+        {
+          "total": 230,
+          "js": 20,
+          "Browser": 90,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 113
+        },
+        {
+          "total": 219,
+          "js": 20,
+          "Browser": 90,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 102
+        },
+        {
+          "total": 249,
+          "js": 31,
+          "Browser": 95,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 127
+        },
+        {
+          "total": 259,
+          "js": 31,
+          "Browser": 93,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 139
+        }
+      ],
+      "timing": [
+        [
+          "keys",
+          60,
+          5.5,
+          9.2,
+          10
+        ],
+        [
+          "moves",
+          60,
+          1.2,
+          2.9,
+          3.1
+        ]
+      ],
+      "scroll": {
+        "distance": 12257,
+        "p50": 7,
+        "p95": 14.1,
+        "p99": 14.6,
+        "max": 14.7,
+        "over10": 36,
+        "over25": 0
+      },
+      "accelerated": false
+    },
+    {
+      "script": "typing-bench",
+      "which": 0,
+      "round": 3,
+      "hardware": true,
+      "bytes": 4014090,
+      "points": [
+        {
+          "total": 252,
+          "js": 7,
+          "Browser": 78,
+          "GPU": 107,
+          "Utility": 12,
+          "Tab": 55
+        },
+        {
+          "total": 328,
+          "js": 18,
+          "Browser": 81,
+          "GPU": 133,
+          "Utility": 12,
+          "Tab": 102
+        },
+        {
+          "total": 319,
+          "js": 19,
+          "Browser": 82,
+          "GPU": 133,
+          "Utility": 12,
+          "Tab": 92
+        },
+        {
+          "total": 339,
+          "js": 20,
+          "Browser": 86,
+          "GPU": 133,
+          "Utility": 12,
+          "Tab": 108
+        },
+        {
+          "total": 328,
+          "js": 20,
+          "Browser": 86,
+          "GPU": 133,
+          "Utility": 12,
+          "Tab": 97
+        },
+        {
+          "total": 348,
+          "js": 19,
+          "Browser": 90,
+          "GPU": 133,
+          "Utility": 12,
+          "Tab": 113
+        },
+        {
+          "total": 338,
+          "js": 20,
+          "Browser": 90,
+          "GPU": 133,
+          "Utility": 12,
+          "Tab": 103
+        },
+        {
+          "total": 383,
+          "js": 30,
+          "Browser": 95,
+          "GPU": 148,
+          "Utility": 12,
+          "Tab": 128
+        },
+        {
+          "total": 394,
+          "js": 31,
+          "Browser": 93,
+          "GPU": 149,
+          "Utility": 12,
+          "Tab": 140
+        }
+      ],
+      "timing": [
+        [
+          "keys",
+          60,
+          6.1,
+          9.5,
+          12.2
+        ],
+        [
+          "moves",
+          60,
+          2.3,
+          3.1,
+          5
+        ]
+      ],
+      "scroll": {
+        "distance": 12311,
+        "p50": 6.9,
+        "p95": 7,
+        "p99": 7.1,
+        "max": 7.1,
+        "over10": 0,
+        "over25": 0
+      },
+      "accelerated": true
+    },
+    {
+      "which": 0,
+      "round": 3,
+      "script": "media-bench",
+      "hardware": false,
+      "samples": [
+        {
+          "stage": "welcome",
+          "diagram": 0,
+          "total": 169,
+          "Browser": 79,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 63
+        },
+        {
+          "stage": "diagram",
+          "diagram": 1,
+          "total": 185,
+          "Browser": 81,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 77
+        },
+        {
+          "stage": "picture0",
+          "diagram": 0,
+          "total": 298,
+          "Browser": 138,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 133
+        },
+        {
+          "stage": "picture1",
+          "diagram": 0,
+          "total": 341,
+          "Browser": 174,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 140
+        }
+      ]
+    },
+    {
+      "which": 1,
+      "round": 3,
+      "script": "typing-bench",
+      "hardware": false,
+      "bytes": 4014090,
+      "points": [
+        {
+          "total": 157,
+          "js": 7,
+          "Browser": 84,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 46
+        },
+        {
+          "total": 187,
+          "js": 12,
+          "Browser": 83,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 77
+        },
+        {
+          "total": 176,
+          "js": 12,
+          "Browser": 83,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 66
+        },
+        {
+          "total": 197,
+          "js": 16,
+          "Browser": 86,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 84
+        },
+        {
+          "total": 185,
+          "js": 17,
+          "Browser": 86,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 72
+        },
+        {
+          "total": 201,
+          "js": 16,
+          "Browser": 90,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 84
+        },
+        {
+          "total": 189,
+          "js": 16,
+          "Browser": 90,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 72
+        },
+        {
+          "total": 206,
+          "js": 12,
+          "Browser": 95,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 84
+        },
+        {
+          "total": 216,
+          "js": 18,
+          "Browser": 97,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 92
+        }
+      ],
+      "timing": [
+        [
+          "keys",
+          60,
+          6.6,
+          9.7,
+          10.6
+        ],
+        [
+          "moves",
+          60,
+          1.5,
+          2.3,
+          3.9
+        ]
+      ],
+      "scroll": {
+        "distance": 12356,
+        "p50": 7,
+        "p95": 13.9,
+        "p99": 14.2,
+        "max": 14.7,
+        "over10": 18,
+        "over25": 0
+      },
+      "accelerated": false
+    },
+    {
+      "script": "typing-bench",
+      "which": 1,
+      "round": 3,
+      "hardware": true,
+      "bytes": 4014090,
+      "points": [
+        {
+          "total": 239,
+          "js": 8,
+          "Browser": 84,
+          "GPU": 98,
+          "Utility": 12,
+          "Tab": 45
+        },
+        {
+          "total": 324,
+          "js": 19,
+          "Browser": 83,
+          "GPU": 132,
+          "Utility": 12,
+          "Tab": 97
+        },
+        {
+          "total": 310,
+          "js": 19,
+          "Browser": 83,
+          "GPU": 132,
+          "Utility": 12,
+          "Tab": 83
+        },
+        {
+          "total": 344,
+          "js": 26,
+          "Browser": 86,
+          "GPU": 137,
+          "Utility": 12,
+          "Tab": 109
+        },
+        {
+          "total": 329,
+          "js": 26,
+          "Browser": 86,
+          "GPU": 137,
+          "Utility": 12,
+          "Tab": 94
+        },
+        {
+          "total": 346,
+          "js": 26,
+          "Browser": 90,
+          "GPU": 137,
+          "Utility": 12,
+          "Tab": 107
+        },
+        {
+          "total": 332,
+          "js": 26,
+          "Browser": 90,
+          "GPU": 137,
+          "Utility": 12,
+          "Tab": 93
+        },
+        {
+          "total": 362,
+          "js": 14,
+          "Browser": 95,
+          "GPU": 151,
+          "Utility": 12,
+          "Tab": 104
+        },
+        {
+          "total": 374,
+          "js": 19,
+          "Browser": 97,
+          "GPU": 150,
+          "Utility": 12,
+          "Tab": 115
+        }
+      ],
+      "timing": [
+        [
+          "keys",
+          60,
+          5.9,
+          8.4,
+          13.9
+        ],
+        [
+          "moves",
+          60,
+          1.5,
+          2.1,
+          4.4
+        ]
+      ],
+      "scroll": {
+        "distance": 12311,
+        "p50": 6.9,
+        "p95": 7.1,
+        "p99": 7.1,
+        "max": 7.3,
+        "over10": 0,
+        "over25": 0
+      },
+      "accelerated": true
+    },
+    {
+      "which": 1,
+      "round": 3,
+      "script": "media-bench",
+      "hardware": false,
+      "samples": [
+        {
+          "stage": "welcome",
+          "diagram": 0,
+          "total": 168,
+          "Browser": 80,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 61
+        },
+        {
+          "stage": "diagram",
+          "diagram": 1,
+          "total": 177,
+          "Browser": 80,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 70
+        },
+        {
+          "stage": "picture0",
+          "diagram": 0,
+          "total": 226,
+          "Browser": 114,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 85
+        },
+        {
+          "stage": "picture1",
+          "diagram": 0,
+          "total": 183,
+          "Browser": 86,
+          "GPU": 15,
+          "Utility": 12,
+          "Tab": 70
+        }
+      ]
+    }
+  ],
+  "wheel": [
+    {
+      "version": "0.7.0",
+      "round": 1,
+      "result": {
+        "accelerated": false,
+        "bytes": 4446090,
+        "distance": 10979,
+        "wheels": 100,
+        "scrolls": 101,
+        "frames": 215,
+        "p50": 6.9,
+        "p95": 7,
+        "p99": 7.1,
+        "max": 7.1,
+        "over25": 0
+      }
+    },
+    {
+      "version": "0.7.0",
+      "round": 1,
+      "result": {
+        "accelerated": true,
+        "bytes": 4446090,
+        "distance": 10979,
+        "wheels": 100,
+        "scrolls": 101,
+        "frames": 225,
+        "p50": 6.9,
+        "p95": 7.1,
+        "p99": 7.1,
+        "max": 7.2,
+        "over25": 0
+      }
+    },
+    {
+      "version": "0.8.0",
+      "round": 1,
+      "result": {
+        "accelerated": false,
+        "bytes": 4446090,
+        "distance": 10979,
+        "wheels": 100,
+        "scrolls": 101,
+        "frames": 222,
+        "p50": 6.9,
+        "p95": 7.3,
+        "p99": 14,
+        "max": 20.8,
+        "over25": 0
+      }
+    },
+    {
+      "version": "0.8.0",
+      "round": 1,
+      "result": {
+        "accelerated": true,
+        "bytes": 4446090,
+        "distance": 10979,
+        "wheels": 100,
+        "scrolls": 101,
+        "frames": 219,
+        "p50": 7,
+        "p95": 7.1,
+        "p99": 13.8,
+        "max": 14,
+        "over25": 0
+      }
+    },
+    {
+      "version": "0.8.0",
+      "round": 2,
+      "result": {
+        "accelerated": false,
+        "bytes": 4446090,
+        "distance": 10979,
+        "wheels": 100,
+        "scrolls": 101,
+        "frames": 225,
+        "p50": 6.9,
+        "p95": 7.1,
+        "p99": 13.9,
+        "max": 13.9,
+        "over25": 0
+      }
+    },
+    {
+      "version": "0.8.0",
+      "round": 2,
+      "result": {
+        "accelerated": true,
+        "bytes": 4446090,
+        "distance": 10979,
+        "wheels": 100,
+        "scrolls": 101,
+        "frames": 220,
+        "p50": 6.9,
+        "p95": 7.1,
+        "p99": 7.1,
+        "max": 13.9,
+        "over25": 0
+      }
+    },
+    {
+      "version": "0.7.0",
+      "round": 2,
+      "result": {
+        "accelerated": false,
+        "bytes": 4446090,
+        "distance": 10979,
+        "wheels": 100,
+        "scrolls": 101,
+        "frames": 222,
+        "p50": 6.9,
+        "p95": 7.3,
+        "p99": 13.9,
+        "max": 14,
+        "over25": 0
+      }
+    },
+    {
+      "version": "0.7.0",
+      "round": 2,
+      "result": {
+        "accelerated": true,
+        "bytes": 4446090,
+        "distance": 10979,
+        "wheels": 100,
+        "scrolls": 101,
+        "frames": 221,
+        "p50": 6.9,
+        "p95": 7,
+        "p99": 7.1,
+        "max": 13.9,
+        "over25": 0
+      }
+    },
+    {
+      "version": "0.7.0",
+      "round": 3,
+      "result": {
+        "accelerated": false,
+        "bytes": 4446090,
+        "distance": 10979,
+        "wheels": 100,
+        "scrolls": 101,
+        "frames": 222,
+        "p50": 6.9,
+        "p95": 7.3,
+        "p99": 13.4,
+        "max": 13.9,
+        "over25": 0
+      }
+    },
+    {
+      "version": "0.7.0",
+      "round": 3,
+      "result": {
+        "accelerated": true,
+        "bytes": 4446090,
+        "distance": 10979,
+        "wheels": 100,
+        "scrolls": 101,
+        "frames": 224,
+        "p50": 6.9,
+        "p95": 7.1,
+        "p99": 7.2,
+        "max": 13.8,
+        "over25": 0
+      }
+    },
+    {
+      "version": "0.8.0",
+      "round": 3,
+      "result": {
+        "accelerated": false,
+        "bytes": 4446090,
+        "distance": 10979,
+        "wheels": 100,
+        "scrolls": 101,
+        "frames": 221,
+        "p50": 6.9,
+        "p95": 7.1,
+        "p99": 13.9,
+        "max": 13.9,
+        "over25": 0
+      }
+    },
+    {
+      "version": "0.8.0",
+      "round": 3,
+      "result": {
+        "accelerated": true,
+        "bytes": 4446090,
+        "distance": 10979,
+        "wheels": 100,
+        "scrolls": 101,
+        "frames": 219,
+        "p50": 6.9,
+        "p95": 7,
+        "p99": 7.1,
+        "max": 21,
+        "over25": 0
+      }
+    }
+  ],
+  "notes": "The final rebuild changed only the accelerated V8 flags. Software rendering was measured before this flag split. Hardware mode was compared again for both versions using the final build.",
+  "priorHardwareExperiment": {
+    "typing": [
+      {
+        "which": 0,
+        "round": 1,
+        "script": "typing-bench",
+        "hardware": true,
+        "bytes": 4014090,
+        "points": [
+          {
+            "total": 255,
+            "js": 7,
+            "Browser": 80,
+            "GPU": 108,
+            "Utility": 12,
+            "Tab": 55
+          },
+          {
+            "total": 331,
+            "js": 18,
+            "Browser": 83,
+            "GPU": 135,
+            "Utility": 12,
+            "Tab": 101
+          },
+          {
+            "total": 316,
+            "js": 19,
+            "Browser": 78,
+            "GPU": 135,
+            "Utility": 12,
+            "Tab": 91
+          },
+          {
+            "total": 337,
+            "js": 20,
+            "Browser": 81,
+            "GPU": 135,
+            "Utility": 12,
+            "Tab": 109
+          },
+          {
+            "total": 327,
+            "js": 20,
+            "Browser": 82,
+            "GPU": 135,
+            "Utility": 12,
+            "Tab": 98
+          },
+          {
+            "total": 347,
+            "js": 19,
+            "Browser": 86,
+            "GPU": 135,
+            "Utility": 12,
+            "Tab": 114
+          },
+          {
+            "total": 336,
+            "js": 20,
+            "Browser": 86,
+            "GPU": 135,
+            "Utility": 12,
+            "Tab": 103
+          },
+          {
+            "total": 383,
+            "js": 30,
+            "Browser": 90,
+            "GPU": 152,
+            "Utility": 12,
+            "Tab": 129
+          },
+          {
+            "total": 396,
+            "js": 30,
+            "Browser": 93,
+            "GPU": 151,
+            "Utility": 12,
+            "Tab": 140
+          }
+        ],
+        "timing": [
+          [
+            "keys",
+            60,
+            5,
+            9.5,
+            11.7
+          ],
+          [
+            "moves",
+            60,
+            2.4,
+            3.3,
+            5.6
+          ]
+        ],
+        "scroll": {
+          "distance": 12311,
+          "p50": 6.9,
+          "p95": 7,
+          "p99": 7.1,
+          "max": 7.1,
+          "over10": 0,
+          "over25": 0
+        },
+        "accelerated": true
+      },
+      {
+        "which": 1,
+        "round": 1,
+        "script": "typing-bench",
+        "hardware": true,
+        "bytes": 4014090,
+        "points": [
+          {
+            "total": 244,
+            "js": 7,
+            "Browser": 84,
+            "GPU": 98,
+            "Utility": 12,
+            "Tab": 50
+          },
+          {
+            "total": 307,
+            "js": 12,
+            "Browser": 82,
+            "GPU": 131,
+            "Utility": 12,
+            "Tab": 82
+          },
+          {
+            "total": 296,
+            "js": 12,
+            "Browser": 82,
+            "GPU": 132,
+            "Utility": 12,
+            "Tab": 70
+          },
+          {
+            "total": 322,
+            "js": 16,
+            "Browser": 86,
+            "GPU": 136,
+            "Utility": 12,
+            "Tab": 88
+          },
+          {
+            "total": 310,
+            "js": 16,
+            "Browser": 86,
+            "GPU": 136,
+            "Utility": 12,
+            "Tab": 76
+          },
+          {
+            "total": 327,
+            "js": 16,
+            "Browser": 90,
+            "GPU": 136,
+            "Utility": 12,
+            "Tab": 89
+          },
+          {
+            "total": 315,
+            "js": 16,
+            "Browser": 90,
+            "GPU": 136,
+            "Utility": 12,
+            "Tab": 77
+          },
+          {
+            "total": 343,
+            "js": 12,
+            "Browser": 95,
+            "GPU": 149,
+            "Utility": 12,
+            "Tab": 87
+          },
+          {
+            "total": 351,
+            "js": 18,
+            "Browser": 97,
+            "GPU": 148,
+            "Utility": 12,
+            "Tab": 94
+          }
+        ],
+        "timing": [
+          [
+            "keys",
+            60,
+            2.5,
+            3.5,
+            8.4
+          ],
+          [
+            "moves",
+            60,
+            1.4,
+            2.4,
+            8.2
+          ]
+        ],
+        "scroll": {
+          "distance": 12311,
+          "p50": 6.9,
+          "p95": 7.1,
+          "p99": 13.9,
+          "max": 14.6,
+          "over10": 4,
+          "over25": 0
+        },
+        "accelerated": true
+      },
+      {
+        "which": 1,
+        "round": 2,
+        "script": "typing-bench",
+        "hardware": true,
+        "bytes": 4014090,
+        "points": [
+          {
+            "total": 235,
+            "js": 7,
+            "Browser": 78,
+            "GPU": 99,
+            "Utility": 12,
+            "Tab": 46
+          },
+          {
+            "total": 298,
+            "js": 12,
+            "Browser": 77,
+            "GPU": 133,
+            "Utility": 12,
+            "Tab": 76
+          },
+          {
+            "total": 287,
+            "js": 12,
+            "Browser": 77,
+            "GPU": 133,
+            "Utility": 12,
+            "Tab": 65
+          },
+          {
+            "total": 314,
+            "js": 17,
+            "Browser": 80,
+            "GPU": 138,
+            "Utility": 12,
+            "Tab": 84
+          },
+          {
+            "total": 302,
+            "js": 16,
+            "Browser": 80,
+            "GPU": 138,
+            "Utility": 12,
+            "Tab": 72
+          },
+          {
+            "total": 318,
+            "js": 16,
+            "Browser": 84,
+            "GPU": 138,
+            "Utility": 12,
+            "Tab": 84
+          },
+          {
+            "total": 307,
+            "js": 16,
+            "Browser": 85,
+            "GPU": 138,
+            "Utility": 12,
+            "Tab": 72
+          },
+          {
+            "total": 335,
+            "js": 12,
+            "Browser": 89,
+            "GPU": 151,
+            "Utility": 12,
+            "Tab": 83
+          },
+          {
+            "total": 345,
+            "js": 18,
+            "Browser": 91,
+            "GPU": 150,
+            "Utility": 12,
+            "Tab": 92
+          }
+        ],
+        "timing": [
+          [
+            "keys",
+            60,
+            6.8,
+            9.3,
+            15.6
+          ],
+          [
+            "moves",
+            60,
+            1.2,
+            1.9,
+            2.6
+          ]
+        ],
+        "scroll": {
+          "distance": 12311,
+          "p50": 6.9,
+          "p95": 7.1,
+          "p99": 7.1,
+          "max": 13.9,
+          "over10": 1,
+          "over25": 0
+        },
+        "accelerated": true
+      },
+      {
+        "which": 0,
+        "round": 2,
+        "script": "typing-bench",
+        "hardware": true,
+        "bytes": 4014090,
+        "points": [
+          {
+            "total": 255,
+            "js": 7,
+            "Browser": 80,
+            "GPU": 107,
+            "Utility": 12,
+            "Tab": 56
+          },
+          {
+            "total": 330,
+            "js": 18,
+            "Browser": 81,
+            "GPU": 134,
+            "Utility": 12,
+            "Tab": 103
+          },
+          {
+            "total": 320,
+            "js": 19,
+            "Browser": 81,
+            "GPU": 134,
+            "Utility": 12,
+            "Tab": 93
+          },
+          {
+            "total": 340,
+            "js": 20,
+            "Browser": 85,
+            "GPU": 134,
+            "Utility": 12,
+            "Tab": 109
+          },
+          {
+            "total": 329,
+            "js": 20,
+            "Browser": 85,
+            "GPU": 134,
+            "Utility": 12,
+            "Tab": 98
+          },
+          {
+            "total": 349,
+            "js": 19,
+            "Browser": 89,
+            "GPU": 134,
+            "Utility": 12,
+            "Tab": 114
+          },
+          {
+            "total": 339,
+            "js": 20,
+            "Browser": 90,
+            "GPU": 134,
+            "Utility": 12,
+            "Tab": 103
+          },
+          {
+            "total": 389,
+            "js": 30,
+            "Browser": 94,
+            "GPU": 153,
+            "Utility": 12,
+            "Tab": 130
+          },
+          {
+            "total": 396,
+            "js": 30,
+            "Browser": 92,
+            "GPU": 152,
+            "Utility": 12,
+            "Tab": 140
+          }
+        ],
+        "timing": [
+          [
+            "keys",
+            60,
+            5,
+            8.8,
+            17.9
+          ],
+          [
+            "moves",
+            60,
+            1,
+            3.1,
+            4.9
+          ]
+        ],
+        "scroll": {
+          "distance": 12311,
+          "p50": 6.9,
+          "p95": 7.1,
+          "p99": 7.1,
+          "max": 7.1,
+          "over10": 0,
+          "over25": 0
+        },
+        "accelerated": true
+      },
+      {
+        "which": 0,
+        "round": 3,
+        "script": "typing-bench",
+        "hardware": true,
+        "bytes": 4014090,
+        "points": [
+          {
+            "total": 254,
+            "js": 7,
+            "Browser": 82,
+            "GPU": 109,
+            "Utility": 12,
+            "Tab": 51
+          },
+          {
+            "total": 330,
+            "js": 18,
+            "Browser": 85,
+            "GPU": 135,
+            "Utility": 12,
+            "Tab": 98
+          },
+          {
+            "total": 321,
+            "js": 19,
+            "Browser": 85,
+            "GPU": 136,
+            "Utility": 12,
+            "Tab": 88
+          },
+          {
+            "total": 341,
+            "js": 20,
+            "Browser": 89,
+            "GPU": 136,
+            "Utility": 12,
+            "Tab": 104
+          },
+          {
+            "total": 331,
+            "js": 20,
+            "Browser": 90,
+            "GPU": 136,
+            "Utility": 12,
+            "Tab": 93
+          },
+          {
+            "total": 351,
+            "js": 20,
+            "Browser": 94,
+            "GPU": 136,
+            "Utility": 12,
+            "Tab": 109
+          },
+          {
+            "total": 341,
+            "js": 20,
+            "Browser": 94,
+            "GPU": 136,
+            "Utility": 12,
+            "Tab": 99
+          },
+          {
+            "total": 389,
+            "js": 31,
+            "Browser": 99,
+            "GPU": 153,
+            "Utility": 12,
+            "Tab": 125
+          },
+          {
+            "total": 400,
+            "js": 19,
+            "Browser": 97,
+            "GPU": 152,
+            "Utility": 12,
+            "Tab": 139
+          }
+        ],
+        "timing": [
+          [
+            "keys",
+            60,
+            6.8,
+            9,
+            14.4
+          ],
+          [
+            "moves",
+            60,
+            2,
+            3.2,
+            7.5
+          ]
+        ],
+        "scroll": {
+          "distance": 12311,
+          "p50": 6.9,
+          "p95": 7,
+          "p99": 7.1,
+          "max": 12.6,
+          "over10": 1,
+          "over25": 0
+        },
+        "accelerated": true
+      },
+      {
+        "which": 1,
+        "round": 3,
+        "script": "typing-bench",
+        "hardware": true,
+        "bytes": 4014090,
+        "points": [
+          {
+            "total": 239,
+            "js": 7,
+            "Browser": 79,
+            "GPU": 98,
+            "Utility": 12,
+            "Tab": 50
+          },
+          {
+            "total": 301,
+            "js": 12,
+            "Browser": 77,
+            "GPU": 132,
+            "Utility": 12,
+            "Tab": 80
+          },
+          {
+            "total": 289,
+            "js": 12,
+            "Browser": 77,
+            "GPU": 132,
+            "Utility": 12,
+            "Tab": 68
+          },
+          {
+            "total": 317,
+            "js": 17,
+            "Browser": 80,
+            "GPU": 137,
+            "Utility": 12,
+            "Tab": 88
+          },
+          {
+            "total": 305,
+            "js": 17,
+            "Browser": 80,
+            "GPU": 137,
+            "Utility": 12,
+            "Tab": 76
+          },
+          {
+            "total": 321,
+            "js": 16,
+            "Browser": 84,
+            "GPU": 137,
+            "Utility": 12,
+            "Tab": 88
+          },
+          {
+            "total": 310,
+            "js": 16,
+            "Browser": 84,
+            "GPU": 137,
+            "Utility": 12,
+            "Tab": 77
+          },
+          {
+            "total": 337,
+            "js": 12,
+            "Browser": 89,
+            "GPU": 148,
+            "Utility": 12,
+            "Tab": 88
+          },
+          {
+            "total": 350,
+            "js": 18,
+            "Browser": 92,
+            "GPU": 147,
+            "Utility": 12,
+            "Tab": 99
+          }
+        ],
+        "timing": [
+          [
+            "keys",
+            60,
+            5.3,
+            8.7,
+            11.1
+          ],
+          [
+            "moves",
+            60,
+            1.7,
+            2.6,
+            6.2
+          ]
+        ],
+        "scroll": {
+          "distance": 12311,
+          "p50": 6.9,
+          "p95": 7,
+          "p99": 7.1,
+          "max": 7.1,
+          "over10": 0,
+          "over25": 0
+        },
+        "accelerated": true
+      }
+    ],
+    "wheel": [
+      {
+        "version": "0.7.0",
+        "round": 1,
+        "result": {
+          "accelerated": true,
+          "bytes": 4446090,
+          "distance": 10979,
+          "wheels": 100,
+          "scrolls": 101,
+          "frames": 228,
+          "p50": 6.9,
+          "p95": 7.1,
+          "p99": 7.1,
+          "max": 14,
+          "over25": 0
+        }
+      },
+      {
+        "version": "0.8.0",
+        "round": 1,
+        "result": {
+          "accelerated": true,
+          "bytes": 4446090,
+          "distance": 10979,
+          "wheels": 100,
+          "scrolls": 101,
+          "frames": 228,
+          "p50": 6.9,
+          "p95": 7.1,
+          "p99": 14,
+          "max": 20.8,
+          "over25": 0
+        }
+      },
+      {
+        "version": "0.8.0",
+        "round": 2,
+        "result": {
+          "accelerated": true,
+          "bytes": 4446090,
+          "distance": 10979,
+          "wheels": 100,
+          "scrolls": 101,
+          "frames": 226,
+          "p50": 6.9,
+          "p95": 7,
+          "p99": 7.1,
+          "max": 13.9,
+          "over25": 0
+        }
+      },
+      {
+        "version": "0.7.0",
+        "round": 2,
+        "result": {
+          "accelerated": true,
+          "bytes": 4446090,
+          "distance": 10979,
+          "wheels": 100,
+          "scrolls": 101,
+          "frames": 224,
+          "p50": 6.9,
+          "p95": 7.1,
+          "p99": 7.1,
+          "max": 20.8,
+          "over25": 0
+        }
+      },
+      {
+        "version": "0.7.0",
+        "round": 3,
+        "result": {
+          "accelerated": true,
+          "bytes": 4446090,
+          "distance": 10979,
+          "wheels": 100,
+          "scrolls": 101,
+          "frames": 224,
+          "p50": 6.9,
+          "p95": 7,
+          "p99": 7.1,
+          "max": 14,
+          "over25": 0
+        }
+      },
+      {
+        "version": "0.8.0",
+        "round": 3,
+        "result": {
+          "accelerated": true,
+          "bytes": 4446090,
+          "distance": 10979,
+          "wheels": 100,
+          "scrolls": 101,
+          "frames": 223,
+          "p50": 6.9,
+          "p95": 7,
+          "p99": 13.9,
+          "max": 20.8,
+          "over25": 0
+        }
+      }
+    ]
+  }
+}

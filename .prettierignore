@@ -1,0 +1,6 @@
+docs/
+*.md
+package-lock.json
+dist/
+release/
+.test-export/

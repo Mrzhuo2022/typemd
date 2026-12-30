@@ -1,0 +1,48 @@
+name: Desktop
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - if: runner.os == 'Linux'
+        run: xvfb-run -a npm test
+      - if: runner.os != 'Linux'
+        run: npm test
+      - if: runner.os == 'macOS'
+        run: npm run dist -- --mac zip --arm64 --x64 --publish never
+      - if: runner.os != 'macOS'
+        run: npm run dist -- --publish never
+      # The portable copy is a zip of the unpacked build; run the portable
+      # test against the extracted real executable.
+      - if: runner.os == 'Windows'
+        name: Portable copy
+        run: |
+          $version = node -p "require('./package.json').version"
+          python scripts/win-portable.py
+          python -c "import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])" "release/$version/TypeMD-$version-win-x64-portable.zip" "$env:RUNNER_TEMP\portable"
+          $env:TYPEMD_PORTABLE_DIR = "$env:RUNNER_TEMP\portable\TypeMD"
+          node --test tests/portable.test.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TypeMD-${{ matrix.os }}
+          if-no-files-found: error
+          path: |
+            release/*/*.zip
+            release/*/*.exe
+            release/*/*.AppImage

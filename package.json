@@ -1,0 +1,137 @@
+{
+  "name": "typemd",
+  "version": "0.10.0",
+  "description": "TypeMD — 本地优先的 Markdown 桌面编辑器（Electron + CodeMirror 6）",
+  "main": "app/main.cjs",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "npm run build && electron .",
+    "check": "tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "npm run build && node --test --test-concurrency=1 tests/*.test.cjs",
+    "pack": "npm run build && electron-builder --dir",
+    "dist": "npm run build && electron-builder",
+    "dist:linux": "npm run build && electron-builder --linux dir --x64 && python scripts/linux-archive.py",
+    "dist:mac-cross": "npm run build && node scripts/macos-cross.mjs",
+    "dist:portable": "npm run build && electron-builder --win dir --x64 && python scripts/win-portable.py",
+    "bench": "npm run build && node tests/bench/performance.cjs && node tests/bench/navigation-bench.cjs",
+    "screenshots": "npm run build && node scripts/screenshots.cjs",
+    "notices": "node scripts/third-party-notices.mjs"
+  },
+  "keywords": [
+    "markdown",
+    "editor",
+    "electron",
+    "codemirror",
+    "typora",
+    "notes",
+    "writing",
+    "katex",
+    "mermaid"
+  ],
+  "author": "Evarle",
+  "license": "MIT",
+  "homepage": "https://github.com/Mrzhuo2022/typemd#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Mrzhuo2022/typemd.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Mrzhuo2022/typemd/issues"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "type": "commonjs",
+  "devDependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-markdown": "^6.5.3",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/language-data": "^6.5.2",
+    "@codemirror/search": "^6.7.3",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.5",
+    "@electron/packager": "^20.3.1",
+    "@lezer/common": "^1.5.7",
+    "@lezer/highlight": "^1.2.5",
+    "@lezer/markdown": "^1.8.3",
+    "@types/katex": "^0.16.8",
+    "@types/markdown-it": "^14.2.0",
+    "@types/turndown": "^5.0.6",
+    "docx": "^9.21.0",
+    "dompurify": "^3.5.2",
+    "electron": "^42.11.18",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "highlight.js": "^11.13.0",
+    "jszip": "^3.10.2",
+    "katex": "^0.19.2",
+    "lucide": "^1.96.0",
+    "mammoth": "^1.13.1",
+    "markdown-it": "^15.2.1",
+    "markdown-it-emoji": "^3.1.0",
+    "markdown-it-footnote": "^4.1.0",
+    "markdown-it-mark": "^4.0.0",
+    "markdown-it-sub": "^2.0.0",
+    "markdown-it-sup": "^2.0.0",
+    "markdown-it-task-lists": "^2.1.1",
+    "mermaid": "^13.0.0",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
+    "turndown": "^7.2.5",
+    "turndown-plugin-gfm": "^1.0.2",
+    "typescript": "^7.1.2"
+  },
+  "productName": "TypeMD",
+  "private": true,
+  "build": {
+    "appId": "studio.typemd.editor",
+    "directories": {
+      "output": "release/${version}"
+    },
+    "files": [
+      "app/*.cjs",
+      "dist/**",
+      "build/icon.png",
+      "build/icon.svg",
+      "LICENSE",
+      "THIRD-PARTY-NOTICES.md"
+    ],
+    "fileAssociations": [
+      {
+        "ext": [
+          "md",
+          "markdown",
+          "mdown"
+        ],
+        "name": "Markdown",
+        "role": "Editor"
+      }
+    ],
+    "mac": {
+      "target": "zip",
+      "category": "public.app-category.productivity",
+      "identity": "-"
+    },
+    "linux": {
+      "target": "AppImage",
+      "category": "Office"
+    },
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "license": "LICENSE"
+    },
+    "compression": "normal"
+  },
+  "overrides": {
+    "tar": "^8.2.1",
+    "minimatch@>=7": "^11.0.8",
+    "semver@>=7": "^7.8.6"
+  }
+}

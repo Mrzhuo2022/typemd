@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 安全问题
+    url: https://github.com/Mrzhuo2022/typemd/security/advisories/new
+    about: 请不要公开披露漏洞，这里可以私密地告知维护者。
+  - name: 使用疑问
+    url: https://github.com/Mrzhuo2022/typemd/discussions
+    about: 使用方法、快捷键和格式语法方面的问题请到 Discussions 讨论。

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <!-- The content security policy arrives as a response header from the
+         typemd:// editor handler, so it can follow the remote-embed choice. -->
+    <title>TypeMD</title>
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./katex.css" />
+  </head>
+  <body>
+    <header>
+      <img src="./icon.png" alt="TypeMD" width="20" />
+      <nav></nav>
+      <span id="title"></span>
+      <div id="controls"></div>
+    </header>
+    <div id="work">
+      <aside>
+        <div id="tabs">
+          <button data-action="files">文件</button
+          ><button data-action="outline">大纲</button>
+        </div>
+        <section id="files" hidden>
+          <div id="folderbar">
+            <button data-action="folder" id="root" title="打开文件夹">
+              打开文件夹
+            </button>
+          </div>
+          <input id="filter" placeholder="查找文件" aria-label="查找文件" />
+          <div id="tree"></div>
+        </section>
+        <section id="outline"></section>
+        <div id="resize"></div>
+      </aside>
+      <main>
+        <div id="tools" hidden></div>
+        <div id="editor"></div>
+      </main>
+    </div>
+    <footer>
+      <div id="statusLeft"></div>
+      <span id="path"></span>
+      <div id="statusRight">
+        <button id="mode" data-action="source"></button
+        ><button id="encoding" data-action="encoding" title="文件编码"></button
+        ><button id="eol" data-action="eol"></button
+        ><button id="counts" data-action="stats"></button>
+      </div>
+    </footer>
+    <div id="popup" hidden></div>
+    <div id="notice" role="status" hidden></div>
+    <dialog></dialog>
+    <article hidden></article>
+    <script type="module" src="./index.js"></script>
+  </body>
+</html>
