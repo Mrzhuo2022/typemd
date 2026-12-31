@@ -53,10 +53,24 @@ test('startup, renderer errors and a renderer crash reach the local log', async 
       return 1
     }
     app.quit = () => {}
+    // Evidence for a crash that never reaches the log: which processes
+    // reported leaving, and what the process list looks like afterwards.
+    globalThis.gone = []
+    app.on('child-process-gone', (_, d) =>
+      globalThis.gone.push(
+        'child:' + d.type + ':' + d.reason + ':' + d.exitCode,
+      ),
+    )
   })
-  await app.evaluate(({ BrowserWindow }) =>
-    BrowserWindow.getAllWindows()[0].webContents.forcefullyCrashRenderer(),
-  )
+  const wc = app.windows()[0]
+  await app.evaluate(({ BrowserWindow }) => {
+    const wc = BrowserWindow.getAllWindows()[0].webContents
+    globalThis.gone.push('listener:' + wc.listenerCount('render-process-gone'))
+    wc.on('render-process-gone', (_, d) =>
+      globalThis.gone.push('render:' + d.reason + ':' + d.exitCode),
+    )
+    wc.forcefullyCrashRenderer()
+  })
   let crash = '',
     shown = []
   for (const end = Date.now() + 8000; Date.now() < end && !shown.length;) {
@@ -64,6 +78,17 @@ test('startup, renderer errors and a renderer crash reach the local log', async 
     crash = await read(log).catch(() => '')
     shown = await app.evaluate(() => globalThis.shown).catch(() => [])
   }
+  const diagnose = async () => {
+    const info = await app.evaluate(({ app }) => ({
+      gone: globalThis.gone,
+      metrics: app
+        .getAppMetrics()
+        .map((m) => m.type + ':' + m.name + ':' + (m.status ?? '')),
+    }))
+    return JSON.stringify(info)
+  }
+  if (!/\[crash\] 编辑进程退出/.test(crash))
+    t.diagnostic('crash never logged: ' + (await diagnose()))
   assert.match(
     crash,
     /\[crash\] 编辑进程退出：[a-z-]+（代码 -?\d+）\n文档：.*日志\.md/,

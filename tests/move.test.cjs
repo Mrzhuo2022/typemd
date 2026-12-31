@@ -4,6 +4,14 @@ const assert = require('node:assert/strict')
 // Save and wait for the clean marker so the file always reflects the editor.
 async function opened(t, name, source) {
   const env = await launch(t, name, source)
+  // Alt+Up/Down decide what moves from the Markdown tree, which is parsed
+  // after the document shows. Every document here has a block the live view
+  // renders with a widget, so wait for that before sending a keystroke. The
+  // buffer has no width, so only its presence can be awaited.
+  await env.win
+    .locator('.cm-content .cm-widgetBuffer')
+    .first()
+    .waitFor({ state: 'attached' })
   const saved = async () => {
     await env.press('Control+s')
     await env.win.waitForFunction(
