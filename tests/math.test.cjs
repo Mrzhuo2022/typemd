@@ -97,13 +97,12 @@ test('Mermaid rerenders the latest text, toggling source removes preview and lea
 })
 test('inspecting a sole formula and returning to preview does not dirty the document', async (t) => {
   const source = '$$\nx^2 + y^2\n$$'
-  const { win, press, read, err } = await launch(t, '单块.md', source)
+  const { win, press, read, err, save } = await launch(t, '单块.md', source)
   await win.locator('.math .katex').first().click()
   await win.locator('.finishBlock').click()
   await win.locator('.math .katex').waitFor()
   assert.ok(!(await win.locator('#title').innerText()).includes('●'))
-  await press('Control+s')
-  await win.waitForTimeout(250)
+  await save()
   assert.equal(await read('单块.md'), source)
   assert.deepEqual(err, [])
 })

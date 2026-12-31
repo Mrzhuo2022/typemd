@@ -106,6 +106,28 @@ async function launch(t, file, content, existing) {
         JSON.stringify(err),
     )
   }
-  return { app, win, err, ms, press, action, saveTo, read, until, root, doc }
+  // Save and return to a settled editor: the clean marker in the title is
+  // the editor's own signal that the file on disk is current, which a fixed
+  // delay is not on a slow machine.
+  const save = async () => {
+    await press('Control+s')
+    await win.waitForFunction(
+      () => !document.getElementById('title').textContent.startsWith('●'),
+    )
+  }
+  return {
+    app,
+    win,
+    err,
+    ms,
+    press,
+    action,
+    saveTo,
+    read,
+    until,
+    save,
+    root,
+    doc,
+  }
 }
 module.exports = { launch }

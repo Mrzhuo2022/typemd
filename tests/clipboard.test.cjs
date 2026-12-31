@@ -23,7 +23,7 @@ function transfer(win, kind, values = {}) {
 }
 test('copy rich, plain, Markdown and cut, paste exact source and undo', async (t) => {
   const source = '这里有 **加粗** 和 [链接](https://example.org) 以及 `代码`。'
-  const { win, press, action, until, read, err } = await launch(
+  const { win, press, action, until, read, err, save } = await launch(
     t,
     '笔记.md',
     source,
@@ -41,8 +41,7 @@ test('copy rich, plain, Markdown and cut, paste exact source and undo', async (t
   await press('Control+s')
   await until('笔记.md', 'A' + source)
   await press('Control+z')
-  await press('Control+s')
-  await win.waitForTimeout(270)
+  await save()
   assert.equal(await read('笔记.md'), 'A')
   await press('Control+z')
   await press('Control+z')
@@ -89,7 +88,7 @@ test('paste office HTML, table, URLs, escaped markup, undo without splitting or 
   assert.deepEqual(err, [])
 })
 test('source and fenced code use plain clipboard flavor', async (t) => {
-  const { win, press, until, read, err, action } = await launch(
+  const { win, press, until, read, err, action, save } = await launch(
     t,
     '代码.md',
     '```js\nabc\n```\n',
@@ -102,8 +101,7 @@ test('source and fenced code use plain clipboard flavor', async (t) => {
   await press('Control+/')
   await press('Control+a')
   await transfer(win, 'paste', values)
-  await press('Control+s')
-  await win.waitForTimeout(300)
+  await save()
   assert.equal(await read('代码.md'), 'x < y')
   assert.deepEqual(err, [])
 })

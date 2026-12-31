@@ -52,12 +52,18 @@ test('live markdown, checkbox, table, graph, export, source and undo', async (t)
   await action('dark')
   await win.waitForSelector('body[data-theme=dark]')
   await app.evaluate(({ dialog }) => {
-    dialog.showMessageBox = async () => ({ response: 2 })
+    globalThis.asks = 0
+    dialog.showMessageBox = async () => {
+      globalThis.asks++
+      return { response: 2 }
+    }
   })
   await press('Control+End')
   await win.keyboard.insertText('保留')
   await press('Control+n')
-  await win.waitForTimeout(150)
+  // "Cancel" leaves everything as it was, so wait for the question itself.
+  for (let i = 0; i < 50 && !(await app.evaluate(() => globalThis.asks)); i++)
+    await win.waitForTimeout(100)
   assert.match(await win.locator('#title').innerText(), /sample.md/)
   assert.deepEqual(err, [])
 })
@@ -85,7 +91,21 @@ test('edit during save, crash recovery, keep unsaved changes', async (t) => {
   await win.keyboard.insertText('尚未保存')
   await until('save.md', '初稿编辑')
   assert.equal(await read('save.md'), '初稿编辑')
-  await win.waitForTimeout(1150)
+  // The recovery file must be on disk before the hard exit below; the
+  // backup runs on a timer, so poll for it instead of guessing a delay.
+  const drafts = path.join(dir, 'drafts')
+  const backedUp = async () => {
+    for (const f of await fs.readdir(drafts).catch(() => []))
+      if (
+        f.endsWith('.json') &&
+        (await fs.readFile(path.join(drafts, f), 'utf8')).includes('尚未保存')
+      )
+        return true
+    return false
+  }
+  for (let i = 0; i < 60 && !(await backedUp()); i++)
+    await win.waitForTimeout(100)
+  assert.ok(await backedUp(), 'draft written')
   assert.match(await win.locator('#title').textContent(), /●/)
   assert.deepEqual(err, [])
   await app.evaluate(({ app }) => app.exit(0)).catch(() => {})
@@ -186,18 +206,35 @@ test('Chinese IME composition, formatting, external edit conflict, recovery and 
   await win.keyboard.insertText('新增')
   await fs.writeFile(doc, '外部编辑')
   await app.evaluate(({ dialog }) => {
-    dialog.showMessageBox = async () => ({ response: 2 })
+    globalThis.asks = 0
+    dialog.showMessageBox = async () => {
+      globalThis.asks++
+      return { response: 2 }
+    }
   })
   await press('Control+s')
-  await win.waitForTimeout(1000)
+  // "Cancel" at the conflict prompt leaves the file alone; wait for the
+  // prompt itself so the check below follows the decision, not a delay.
+  for (let i = 0; i < 50 && !(await app.evaluate(() => globalThis.asks)); i++)
+    await win.waitForTimeout(100)
+  assert.ok(await app.evaluate(() => globalThis.asks), 'conflict prompt shown')
   assert.equal(await read('note.md'), '外部编辑')
+  // The backup of the unsaved text runs on a timer; poll for the file.
   const dir = path.join(root, 'drafts')
+  const backup = async () => {
+    for (const f of await fs.readdir(dir).catch(() => []))
+      if (f.endsWith('.json')) {
+        const text = JSON.parse(
+          await fs.readFile(path.join(dir, f), 'utf8'),
+        ).text
+        if (text.endsWith('新增')) return text
+      }
+    return ''
+  }
+  for (let i = 0; i < 60 && !(await backup()); i++)
+    await win.waitForTimeout(100)
   const drafts = await fs.readdir(dir)
-  assert.ok(
-    JSON.parse(
-      await fs.readFile(path.join(dir, drafts[0]), 'utf8'),
-    ).text.endsWith('新增'),
-  )
+  assert.ok((await backup()).endsWith('新增'))
   await app.evaluate(({ dialog }) => {
     dialog.showMessageBox = async () => ({ response: 1 })
   })

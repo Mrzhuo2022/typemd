@@ -184,7 +184,14 @@ test('other files can be listed beside documents and are revealed, never opened,
     shell.showItemInFolder = (file) => globalThis.shown.push(file)
   })
   await win.locator('.entry').filter({ hasText: '封面.png' }).click()
-  await win.waitForTimeout(200)
+  // Wait for the main process to be asked, then check it was asked once.
+  for (
+    let i = 0;
+    i < 50 && !(await app.evaluate(() => globalThis.shown.length));
+    i++
+  )
+    await win.waitForTimeout(100)
+  await win.waitForTimeout(150)
   assert.deepEqual(await app.evaluate(() => globalThis.shown), [
     path.join(base, '封面.png'),
   ])

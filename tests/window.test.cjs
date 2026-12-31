@@ -36,10 +36,18 @@ test('window size, position and maximized state survive a restart', async (t) =>
   const second = await launch(t, '另一篇.md', '二', dir)
   const rect = await bounds(second.app)
   assert.ok(near(rect, wanted), JSON.stringify(rect))
-  // Restoring what was saved must not grow the window again.
+  // Restoring what was saved must not grow the window again. Each launch is
+  // rounded by the system on its own (macOS reported 675 and then 677 for
+  // one request), so compare within the same tolerance the state file uses:
+  // a drift would show as a rectangle beyond it, and as one that grows.
   await second.app.close()
   const again = await launch(t, '再一篇.md', '二', dir)
-  assert.deepEqual(await bounds(again.app), rect)
+  const onceMore = await bounds(again.app)
+  assert.ok(near(onceMore, rect), JSON.stringify(onceMore))
+  assert.ok(
+    onceMore.width <= rect.width + 2 && onceMore.height <= rect.height + 2,
+    JSON.stringify(onceMore),
+  )
   await again.app.evaluate(({ BrowserWindow }) =>
     BrowserWindow.getAllWindows()[0].maximize(),
   )
@@ -78,7 +86,8 @@ test('window size, position and maximized state survive a restart', async (t) =>
     JSON.stringify({ x: -5000, y: -5000, width: 1200, height: 700 }),
   )
   const fourth = await launch(t, '第四篇.md', '四', dir)
-  assert.deepEqual(await bounds(fourth.app), defaults)
+  const fallback = await bounds(fourth.app)
+  assert.ok(near(fallback, defaults), JSON.stringify(fallback))
   assert.deepEqual(fourth.err, [])
   await fourth.app.close()
   await fs.rm(dir, {

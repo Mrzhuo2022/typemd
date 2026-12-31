@@ -57,10 +57,21 @@ test('typewriter mode centers typing and respects manual navigation preference',
         sc = document.querySelector('.cm-scroller').getBoundingClientRect()
       return Math.round(Math.abs((r.top + r.bottom - sc.top - sc.bottom) / 2))
     })
+  // Centering follows the caret a frame or more later on a slow machine, so
+  // the three "it centered" checks wait for the position instead of a delay.
+  // The scroll that must NOT happen is still checked after a short pause.
+  const centered = async (label) => {
+    const end = Date.now() + 4000
+    let d = await distance()
+    while (d >= 8 && Date.now() < end) {
+      await win.waitForTimeout(50)
+      d = await distance()
+    }
+    assert.ok(d < 8, label + ' ' + d)
+  }
   await action('typewriter')
   await action('jump', note.indexOf('第 38 段') + 2)
-  await win.waitForTimeout(270)
-  assert.ok((await distance()) < 8, 'center at jump ' + (await distance()))
+  await centered('center at jump')
   await configure(env, { 打字机模式始终居中光标: false })
   const y = () => win.locator('.cm-scroller').evaluate((el) => el.scrollTop)
   const old = await y()
@@ -69,12 +80,10 @@ test('typewriter mode centers typing and respects manual navigation preference',
   await win.waitForTimeout(180)
   assert.ok(Math.abs((await y()) - old) < 2)
   await win.keyboard.insertText('续写')
-  await win.waitForTimeout(180)
-  assert.ok((await distance()) < 8, 'center after typing ' + (await distance()))
+  await centered('center after typing')
   await press('Control+End')
   await win.keyboard.insertText('最后一段')
-  await win.waitForTimeout(220)
-  assert.ok((await distance()) < 8, 'center at end ' + (await distance()))
+  await centered('center at end')
   assert.deepEqual(err, [])
 })
 test('smart display preserves raw Markdown, ignores code and applies to HTML', async (t) => {

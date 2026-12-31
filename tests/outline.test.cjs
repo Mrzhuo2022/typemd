@@ -146,7 +146,10 @@ test('large selection is measured off the input thread and stale replies cannot 
   )
   await press('Control+End')
   await press('Shift+Home')
-  await win.waitForTimeout(250)
+  // The count is recomputed off the input thread; wait for the new value.
+  await win.waitForFunction(
+    () => document.querySelector('#counts').textContent === '1 / 12,001 字',
+  )
   assert.equal(await win.locator('#counts').innerText(), '1 / 12,001 字')
   assert.deepEqual(err, [])
 })
