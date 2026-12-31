@@ -22,14 +22,23 @@ test('paragraph focus includes soft breaks and selections while excluding surrou
   await action('focus')
   await action('jump', 7)
   const lines = win.locator('.cm-line.focused')
-  assert.deepEqual(await lines.allTextContents(), [
+  // The focus decoration lands a frame or two after the caret moves.
+  const focused = async (count) => {
+    await win.waitForFunction(
+      (n) => document.querySelectorAll('.cm-line.focused').length === n,
+      count,
+    )
+    return lines
+  }
+  assert.deepEqual(await (await focused(3)).allTextContents(), [
     '第一行',
     '第二行',
     '第三行',
   ])
   await press('Control+End')
-  assert.deepEqual(await lines.allTextContents(), ['结尾'])
+  assert.deepEqual(await (await focused(1)).allTextContents(), ['结尾'])
   await press('Control+a')
+  await focused(7)
   assert.equal(await lines.count(), 7)
   await action('focus')
   assert.equal(await lines.count(), 0)

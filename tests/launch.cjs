@@ -44,33 +44,37 @@ async function launch(t, file, content, existing) {
     () => document.getElementById('counts').textContent.length > 0,
   )
   const ms = Date.now() - start
-  const press = (k) =>
-    win.keyboard.press(
-      process.platform === 'darwin'
-        ? (
-            {
-              'Control+p': 'Meta+Shift+o',
-              'Control+t': 'Meta+Alt+t',
-              'Control+Shift+o': 'Meta+Alt+Shift+o',
-              'Control+Shift+k': 'Meta+Alt+c',
-              'Control+Shift+m': 'Meta+Alt+b',
-              // Sidebar views switch with ⌘⌃ on macOS.
-              'Control+Shift+1': 'Meta+Control+1',
-              'Control+Shift+2': 'Meta+Control+2',
-              'Control+Shift+3': 'Meta+Control+3',
-              F3: 'Meta+g',
-              'Shift+F3': 'Meta+Shift+g',
-            }[k] ?? k
-          )
-            .replace('Control+End', 'Meta+ArrowDown')
-            .replace('Control+Home', 'Meta+ArrowUp')
-            .replace('Control+', 'Meta+')
-            // Home and End only scroll on macOS; the editor moves the caret
-            // to the line boundaries with ⌘ and the arrows there.
-            .replace(/Home$/, 'Meta+ArrowLeft')
-            .replace(/End$/, 'Meta+ArrowRight')
-        : k,
-    )
+  // macOS equivalents of the Windows keystrokes the tests press. The ⌘⌃
+  // chords are spelled out because the generic rule below rewrites Control.
+  const macKeys = {
+    'Control+p': 'Meta+Shift+o',
+    'Control+t': 'Meta+Alt+t',
+    'Control+Shift+o': 'Meta+Alt+Shift+o',
+    'Control+Shift+k': 'Meta+Alt+c',
+    'Control+Shift+m': 'Meta+Alt+b',
+    'Control+Shift+1': 'Meta+Control+1',
+    'Control+Shift+2': 'Meta+Control+2',
+    'Control+Shift+3': 'Meta+Control+3',
+    'Control+End': 'Meta+ArrowDown',
+    'Control+Home': 'Meta+ArrowUp',
+    F3: 'Meta+g',
+    'Shift+F3': 'Meta+Shift+g',
+  }
+  const press = async (k) => {
+    let key = k
+    if (process.platform === 'darwin') {
+      const inEditor = () =>
+        win.evaluate(() => !!document.activeElement?.closest('.cm-content'))
+      // Inside the editor, Home and End only scroll on macOS: the caret
+      // moves with ⌘ and the arrows there. Other widgets take the raw keys.
+      if (/^(Shift\+)?(Home|End)$/.test(k) && (await inEditor()))
+        key = k
+          .replace(/Home$/, 'Meta+ArrowLeft')
+          .replace(/End$/, 'Meta+ArrowRight')
+      else key = macKeys[k] ?? k.replace('Control+', 'Meta+')
+    }
+    return win.keyboard.press(key)
+  }
   const action = (name, data) =>
     win.evaluate(
       ([name, data]) =>

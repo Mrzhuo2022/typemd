@@ -35,10 +35,13 @@ test('startup, renderer errors and a renderer crash reach the local log', async 
     /\[renderer\] \[error\] typemd-log-probe\nTypeError: typemd-log-probe\n\s+at /,
   )
   assert.ok(!text.includes('# 日志'), 'documents never enter the log')
-  // The Help entry opens that same folder.
+  // The Help entry opens that same folder (macOS reports the real path
+  // behind the /var symlink).
   assert.equal(
-    await win.evaluate(() => window.desktop.invoke('logDir')),
-    path.join(root, 'logs'),
+    await fs.realpath(
+      await win.evaluate(() => window.desktop.invoke('logDir')),
+    ),
+    await fs.realpath(path.join(root, 'logs')),
   )
   // Crashing the editor records the reason before the dialog appears. The
   // page is gone by then, so the log is polled from Node, and the quit that
