@@ -17,7 +17,7 @@ test('startup, renderer errors and a renderer crash reach the local log', async 
   await until(log, `TypeMD ${version} 启动`)
   const lines = (await read(log)).split('\n')
   const startup = lines[lines.findIndex((l) => l.includes('启动')) + 1]
-  assert.match(startup, /"system":"win32/)
+  assert.match(startup, new RegExp('"system":"' + process.platform))
   assert.match(startup, /"renderMode":"(省内存|硬件加速)"/)
   // A script error is logged once even when it repeats, with its stack.
   await win.evaluate(() => {

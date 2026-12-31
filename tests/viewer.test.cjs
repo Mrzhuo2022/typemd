@@ -30,7 +30,10 @@ test('clicking a rendered image opens a viewer, modified clicks edit the source'
       document.querySelector('.cm-content').matches(':focus'),
     ),
   )
-  await picture.click({ modifiers: ['Control'] })
+  // ⌃-click is a right click on macOS, so the modified click uses ⌘ there.
+  await picture.click({
+    modifiers: process.platform === 'darwin' ? ['Meta'] : ['Control'],
+  })
   await picture.waitFor({ state: 'hidden' })
   assert.ok(
     (await win.locator('.cm-content').textContent()).includes('![图标]'),

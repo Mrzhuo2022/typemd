@@ -10,10 +10,12 @@ test('retry transient file locks, preserving external edits during the wait', as
   t.after(() => fs.rm(root, { recursive: true, force: true }))
   const file = path.join(root, '写作.md')
   await fs.writeFile(file, '初稿')
+  // atomic() resolves symlinks and short names before it renames.
+  const target = await fs.realpath(file)
   const original = fs.rename
   let n = 0
-  t.mock.method(fs, 'rename', async (source, target) => {
-    if (target === file) {
+  t.mock.method(fs, 'rename', async (source, to) => {
+    if (to === target) {
       n++
       if (n === 3) await fs.writeFile(file, '外部修改')
       if (n !== 2) throw Object.assign(new Error('busy'), { code: 'EPERM' })

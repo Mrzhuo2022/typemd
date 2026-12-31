@@ -32,7 +32,8 @@ async function launch(t, file, content, existing) {
         .catch(() => {})
   })
   const win = await app.firstWindow()
-  win.setDefaultTimeout(5000)
+  // The hosted macOS runners start Electron and load KaTeX more slowly.
+  win.setDefaultTimeout(process.platform === 'darwin' ? 10000 : 5000)
   const err = []
   win.on('pageerror', (e) => err.push(e.message))
   win.on('console', (m) => {
@@ -53,6 +54,10 @@ async function launch(t, file, content, existing) {
               'Control+Shift+o': 'Meta+Alt+Shift+o',
               'Control+Shift+k': 'Meta+Alt+c',
               'Control+Shift+m': 'Meta+Alt+b',
+              // Sidebar views switch with ⌘⌃ on macOS.
+              'Control+Shift+1': 'Meta+Control+1',
+              'Control+Shift+2': 'Meta+Control+2',
+              'Control+Shift+3': 'Meta+Control+3',
               F3: 'Meta+g',
               'Shift+F3': 'Meta+Shift+g',
             }[k] ?? k
@@ -60,7 +65,10 @@ async function launch(t, file, content, existing) {
             .replace('Control+End', 'Meta+ArrowDown')
             .replace('Control+Home', 'Meta+ArrowUp')
             .replace('Control+', 'Meta+')
-            .replace('Shift+Home', 'Shift+Meta+ArrowLeft')
+            // Home and End only scroll on macOS; the editor moves the caret
+            // to the line boundaries with ⌘ and the arrows there.
+            .replace(/Home$/, 'Meta+ArrowLeft')
+            .replace(/End$/, 'Meta+ArrowRight')
         : k,
     )
   const action = (name, data) =>

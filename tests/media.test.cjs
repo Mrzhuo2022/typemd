@@ -56,10 +56,11 @@ test('image right click, proportional zoom, rendered HTML export and undo', asyn
   const img = win.locator('.image img')
   await img.waitFor()
   assert.equal(await img.getAttribute('alt'), '图 & "说明"')
-  assert.equal(
-    await img.evaluate((n) => n.getBoundingClientRect().width / n.naturalWidth),
-    0.5,
+  // Subpixel layout may round the rendered width a little.
+  const ratio = await img.evaluate(
+    (n) => n.getBoundingClientRect().width / n.naturalWidth,
   )
+  assert.ok(Math.abs(ratio - 0.5) < 0.02, String(ratio))
   await saveTo('out.html')
   await action('html')
   await until('out.html', '</html>')

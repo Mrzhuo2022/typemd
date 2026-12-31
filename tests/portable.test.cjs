@@ -68,11 +68,13 @@ test('the About box names the data folder in use', async (t) => {
     '关于.md',
     '# 关于\n\n正文',
   )
-  assert.equal(await app.evaluate(({ app }) => app.getPath('userData')), root)
+  const dataDir = await app.evaluate(({ app }) => app.getPath('userData'))
+  // macOS reports the real path behind the /var symlink.
+  assert.equal(await fs.realpath(dataDir), await fs.realpath(root))
   await action('about')
   const line = win.locator('dialog[open] .aboutData')
   await line.waitFor()
-  assert.equal(await line.textContent(), '数据目录：' + root)
+  assert.equal(await line.textContent(), '数据目录：' + dataDir)
   assert.deepEqual(err, [])
 })
 
