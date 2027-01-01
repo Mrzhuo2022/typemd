@@ -1,6 +1,11 @@
-# TypeMD 0.9.0 验证记录
+# TypeMD 验证记录
 
-> 本记录对应 2026 年 12 月的 0.9.0 内部版本。此后的 0.10.0 新增了原始 HTML 预览、公式编号、文件编码选择、崩溃日志、自定义 Pandoc 命令和 Windows 便携版等功能，桌面回归测试扩展到 124 项，在 Windows 10 x64 上配合本机 Pandoc 3.13 全部通过、无跳过。便携版压缩包在本机构建后解压运行核对过：数据目录落在程序旁的 `data` 文件夹，用 ACL 禁止写入时改用系统目录并正常启动。0.10.0 的 Windows 安装包和便携包已在本机构建，`scripts/verify-packages.py` 确认包内代码与构建一致；Linux 和 macOS 的发行包尚未在 0.10.0 上构建。但下文的性能抽样仍是 0.9.0 的数据，尚未在 0.10.0 上重测。
+> 本记录的主体是 2026 年 12 月的 0.9.0 内部版本。此后的 0.10.0 新增了原始 HTML 预览、公式编号、文件编码选择、崩溃日志、自定义 Pandoc 命令和 Windows 便携版等功能，并修复了 macOS 导出 PDF 丢失中文和标题书签的问题。0.10.0 的桌面回归测试共 129 项，2027 年 1 月 1 日的 CI 运行中三个平台各 128 项通过、1 项跳过（便携版用例需要设置 `TYPEMD_PORTABLE_DIR`）。便携版压缩包在本机构建后解压运行核对过：数据目录落在程序旁的 `data` 文件夹，用 ACL 禁止写入时改用系统目录并正常启动。0.10.0 的 Windows 安装包和便携包已在本机构建，`scripts/verify-packages.py` 确认包内代码与构建一致；三个平台的 0.10.0 发行包由 `.github/workflows/desktop.yml` 在各自的 GitHub Actions runner 上构建并上传发行页，macOS 包未做 Developer ID 签名和公证，未在真实 Mac 上验证启动和系统集成。下文的性能抽样仍是 0.9.0 的数据，尚未在 0.10.0 上重测。
+
+### 0.10.0 补充
+
+- macOS 导出的 PDF：修复前 Skia 无法嵌入 PingFang SC，macOS 上 `system-ui` 与 `sans-serif` 的中文解析到它，整段文字被丢弃，PDF 没有字体资源和文字操作符，结构树里只有分页线，第三级标题缺失。导出文档的字体栈改用 Heiti SC 后，PDF 嵌入 STHeitiSC，中文、中英混排、主题导出与代码块等宽字体（Menlo）均写入文字；标题书签由 Chromium 自行写出（目标 `/XYZ`），缺少时仍由结构树补写（目标 `/Fit`）。[导出用例](../tests/export.test.cjs)新增断言，要求 PDF 含字体资源与文字操作符。
+- 三平台 CI：类型、格式与第三方许可检查通过；Windows、macOS、Ubuntu 的桌面测试均 128 项通过、1 项跳过（便携版用例）。三个平台都安装 Pandoc 3.15，转换用例不再跳过。CI 在 macOS 设置 `TYPEMD_EXPORT_INSPECT`，失败时上传 `macos-export-inspect` 构件，书签用例失败时输出 PDF 结构树。
 
 ## 已验证的范围
 
@@ -76,9 +81,11 @@ node tests/bench/benchmark-summary.cjs docs/benchmarks/performance-0.9.0.json
 
 ### 发行包检查
 
-macOS 两个 zip 通过 WSL 交叉构建。逐包校验了 CRC、Info.plist、主程序可执行位、图标、app.asar、14 个符号链接和 Mach-O 架构。交叉环境未做签名、公证和 Electron ASAR 完整性签名，未验证 macOS 真机启动及系统集成。这两个包只能作为测试产物。
+0.10.0 的三个平台产物由 `.github/workflows/desktop.yml` 在各自的 GitHub Actions runner 上构建：构建前运行类型检查和桌面测试，随后生成安装包并上传到发行页，发行页附 `SHA256SUMS.txt`。macOS 两个 zip（`TypeMD-0.10.0-arm64-mac.zip` 与 `TypeMD-0.10.0-mac.zip`）使用临时签名（`identity: "-"`），未做 Developer ID 签名和公证，未在真实 Mac 上验证启动及系统集成。Windows 便携版在 CI 中解压后运行 `tests/portable.test.cjs`。
 
-`python scripts/verify-packages.py` 检查了 Windows 解包程序、Linux 压缩包和两个 macOS 压缩包。每个程序的 app.asar 中都有与构建目录逐字节相同的 435 个应用文件，并确认版本和入口一致。
+0.9.0 的 macOS 两个 zip 通过 WSL 交叉构建。逐包校验了 CRC、Info.plist、主程序可执行位、图标、app.asar、14 个符号链接和 Mach-O 架构。交叉环境未做签名、公证和 Electron ASAR 完整性签名，未验证 macOS 真机启动及系统集成。这两个包只能作为测试产物。
+
+`python scripts/verify-packages.py` 检查了 0.9.0 的 Windows 解包程序、Linux 压缩包和两个 macOS 压缩包。每个程序的 app.asar 中都有与构建目录逐字节相同的 435 个应用文件，并确认版本和入口一致。
 
 `npm run check` 通过。构建时 `npm audit` 报告 0 项已知依赖漏洞。该结果不代表完整的应用安全审计。
 

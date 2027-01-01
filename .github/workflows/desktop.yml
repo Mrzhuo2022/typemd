@@ -22,13 +22,34 @@ jobs:
         os: [windows-latest, macos-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
       - run: npm ci
       - run: npm run check
+      # The conversion tests are skipped without Pandoc. 3.15 is the version
+      # they were verified with.
+      - if: runner.os == 'Linux'
+        run: |
+          curl -fsSL -o pandoc.tar.gz https://github.com/jgm/pandoc/releases/download/3.15/pandoc-3.15-linux-amd64.tar.gz
+          tar -xzf pandoc.tar.gz
+          echo "TYPEMD_PANDOC=$PWD/pandoc-3.15/bin/pandoc" >> "$GITHUB_ENV"
+      - if: runner.os == 'Windows'
+        run: |
+          curl.exe -fsSL -o pandoc.zip https://github.com/jgm/pandoc/releases/download/3.15/pandoc-3.15-windows-x86_64.zip
+          Expand-Archive pandoc.zip -DestinationPath pandoc
+          "TYPEMD_PANDOC=$PWD\pandoc\pandoc-3.15\pandoc.exe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - if: runner.os == 'macOS'
+        run: |
+          case "$(uname -m)" in
+            arm64) file=pandoc-3.15-arm64-macOS.zip; dir=pandoc-3.15-arm64 ;;
+            *) file=pandoc-3.15-x86_64-macOS.zip; dir=pandoc-3.15-x86_64 ;;
+          esac
+          curl -fsSL -o pandoc.zip "https://github.com/jgm/pandoc/releases/download/3.15/$file"
+          unzip -q pandoc.zip -d pandoc
+          echo "TYPEMD_PANDOC=$PWD/pandoc/$dir/bin/pandoc" >> "$GITHUB_ENV"
       - if: runner.os == 'Linux'
         run: xvfb-run -a npm test
       - if: runner.os != 'Linux'

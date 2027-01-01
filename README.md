@@ -30,7 +30,7 @@ TypeMD 是一款使用 Electron 和 CodeMirror 6 编写的本地 Markdown 桌面
 | Windows x64 | `TypeMD Setup x.y.z.exe` | NSIS 安装程序，可选择安装目录。构建未使用代码签名证书，首次运行可能出现系统提示 |
 | Windows x64 便携版 | `TypeMD-x.y.z-win-x64-portable.zip` | 解压即用，不需要安装和管理员权限。设置、草稿和日志保存在程序旁的 `data` 文件夹，整个文件夹可以移动；所在位置无法写入时改用用户数据目录。不注册文件关联 |
 | Linux x64 | `TypeMD-x.y.z.AppImage` | 需要桌面环境与 Electron 运行库（GTK、NSS、NSPR） |
-| macOS | `TypeMD-x.y.z-arm64.zip`、`TypeMD-x.y.z-x64.zip` | 未做 Developer ID 签名和公证，系统可能阻止启动；建议在 macOS 上从源码运行或自行构建 |
+| macOS | `TypeMD-x.y.z-arm64-mac.zip`、`TypeMD-x.y.z-mac.zip` | 未做 Developer ID 签名和公证，系统可能阻止启动；建议在 macOS 上从源码运行或自行构建 |
 
 macOS 与 Linux 的产物主要在无界面和虚拟环境中验证，真机上的字体渲染和输入法表现可能不同，详见[验证记录](docs/verification.md)。
 
