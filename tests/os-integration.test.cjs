@@ -35,13 +35,26 @@ async function recycleDir(originalPath) {
   assert.ok(m, '无法取得当前用户 SID: ' + out)
   return path.join(path.parse(originalPath).root, '$Recycle.Bin', m[1])
 }
-async function recycleRecordFor(originalPath, binDir) {
+// An $I record stores the path as the shell resolved it. A temp folder given
+// through its 8.3 short name, as GitHub runners' TEMP is, is recorded under
+// its long name, so every form of the path is looked for.
+function recordPath(data) {
+  // Format version 2: version, size and time as 64-bit values, then the
+  // length of the path in UTF-16 units.
+  if (data.length < 28 || data.readBigUInt64LE(0) !== 2n) return ''
+  const length = data.readUInt32LE(24)
+  return data
+    .subarray(28, 28 + length * 2)
+    .toString('utf16le')
+    .replace(/\0+$/, '')
+}
+async function recycleRecordFor(paths, binDir) {
   const files = await fs.readdir(binDir).catch(() => [])
-  const needle = Buffer.from(originalPath, 'utf16le')
+  const needles = paths.filter(Boolean).map((p) => Buffer.from(p, 'utf16le'))
   for (const f of files) {
     if (!f.startsWith('$I')) continue
     const data = await fs.readFile(path.join(binDir, f)).catch(() => null)
-    if (data && data.includes(needle))
+    if (data && needles.some((n) => data.includes(n)))
       return {
         binDir,
         iFile: path.join(binDir, f),
@@ -49,6 +62,17 @@ async function recycleRecordFor(originalPath, binDir) {
       }
   }
   return null
+}
+// What the bin holds for our own file, for a failure message.
+async function recordedPaths(binDir, fragment) {
+  const out = []
+  for (const f of await fs.readdir(binDir).catch(() => [])) {
+    if (!f.startsWith('$I')) continue
+    const data = await fs.readFile(path.join(binDir, f)).catch(() => null)
+    const recorded = data && recordPath(data)
+    if (recorded?.includes(fragment)) out.push(recorded)
+  }
+  return out
 }
 
 test(
@@ -63,6 +87,7 @@ test(
     )
     const filePath = path.join(root, name)
     await fs.writeFile(filePath, '待删除内容')
+    const paths = [filePath, await fs.realpath(filePath).catch(() => filePath)]
     // Without a bin for this user on this drive, as on a fresh CI runner,
     // there is nothing here to verify.
     const binDir = await recycleDir(filePath)
@@ -73,7 +98,7 @@ test(
     })
     let record = null
     t.after(async () => {
-      record ||= await recycleRecordFor(filePath, binDir)
+      record ||= await recycleRecordFor(paths, binDir)
       if (record) {
         await fs.rm(record.iFile, { force: true }).catch(() => {})
         await fs.rm(record.rFile, { force: true }).catch(() => {})
@@ -92,12 +117,18 @@ test(
         () => false,
         () => true,
       )
-      record = await recycleRecordFor(filePath, binDir)
+      record = await recycleRecordFor(paths, binDir)
       if (gone && record) break
       await win.waitForTimeout(100)
     }
     await assert.rejects(fs.stat(filePath), /ENOENT/)
-    assert.ok(record, '在回收站 $Recycle.Bin 元数据中未找到原始文件路径记录')
+    assert.ok(
+      record,
+      '在回收站 $Recycle.Bin 元数据中未找到原始文件路径记录；查找 ' +
+        paths.join(' 与 ') +
+        '；回收站里与本文件有关的记录: ' +
+        JSON.stringify(await recordedPaths(binDir, name)),
+    )
     assert.deepEqual(err, [])
   },
 )
