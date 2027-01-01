@@ -207,6 +207,14 @@ test('bookmarks are added to a tagged PDF that Chromium left without an outline'
     [2, '乙页'],
     [3, '丙页'],
   ])
+  if (!added)
+    t.diagnostic(
+      'no outline added; structure: ' +
+        [...objects(raw)]
+          .filter(([, body]) => body.includes('/Type /StructElem'))
+          .map(([n, body]) => n + ' ' + body.replace(/\s+/g, ' ').trim())
+          .join(' | '),
+    )
   assert.ok(added)
   if (process.env.TYPEMD_EXPORT_INSPECT)
     await fs.writeFile(

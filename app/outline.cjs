@@ -5,18 +5,46 @@
 
 const ref = /(\d+)\s+\d+\s+R/g
 
-// Object offsets by number, last definition wins as in the cross-reference
-// table. Object streams would hide objects from this scan; Skia writes none.
-function index(raw) {
+// Object offsets from the cross-reference table, newest revision first. A
+// file that indexes its objects any other way, such as an object stream, is
+// left alone.
+function index(raw, start) {
   const objects = new Map()
-  for (const m of raw.matchAll(/(?:^|\n)(\d+) (\d+) obj\b/g))
-    objects.set(Number(m[1]), m.index + (m[0][0] === '\n' ? 1 : 0))
+  const seen = new Set()
+  let at = start
+  while (at > 0 && !seen.has(at) && raw.startsWith('xref', at)) {
+    seen.add(at)
+    const end = raw.indexOf('trailer', at)
+    if (end < 0) break
+    let first = 0,
+      count = 0,
+      next = 0
+    for (const line of raw.slice(at + 4, end).split('\n')) {
+      const head = /^(\d+) (\d+)\s*$/.exec(line)
+      if (head) {
+        first = Number(head[1])
+        count = Number(head[2])
+        next = 0
+        continue
+      }
+      const entry = /^(\d{10}) (\d{5}) ([nf])/.exec(line)
+      if (!entry || next >= count) continue
+      if (entry[3] === 'n' && !objects.has(first + next))
+        objects.set(first + next, Number(entry[1]))
+      next++
+    }
+    const prev = /\/Prev\s+(\d+)/.exec(
+      raw.slice(end, raw.indexOf('startxref', end)),
+    )
+    at = prev ? Number(prev[1]) : 0
+  }
   return objects
 }
 
 function object(raw, objects, n) {
   const at = objects.get(n)
-  if (at === undefined) return ''
+  if (at === undefined || !/^\d+ \d+ obj\b/.test(raw.slice(at, at + 24)))
+    return ''
   const end = raw.indexOf('endobj', at)
   return end < 0 ? '' : raw.slice(at, end)
 }
@@ -48,40 +76,43 @@ function pages(raw, objects, n, list = [], seen = new Set()) {
   return list
 }
 
-// The page of an element, or of the first descendant that names one: a
-// heading may leave /Pg to the content below it.
-function pageOf(raw, objects, n, seen = new Set()) {
-  if (seen.has(n)) return 0
-  seen.add(n)
-  const text = entries(object(raw, objects, n))
-  const pg = /\/Pg\s+(\d+)\s+\d+\s+R/.exec(text)
-  if (pg) return Number(pg[1])
-  const kids = /\/K\s*(\[[^\]]*\]|\d+\s+\d+\s+R)/.exec(text)
-  if (kids)
-    for (const m of kids[1].matchAll(ref)) {
-      const found = pageOf(raw, objects, Number(m[1]), seen)
-      if (found) return found
-    }
-  return 0
-}
-
-function headings(raw, objects, n, list = [], seen = new Set()) {
+// Structure elements in document order. /Pg is read from the whole object,
+// so a marked-content reference inside /K counts as the element's page.
+function walk(raw, objects, n, list = [], seen = new Set()) {
   if (seen.has(n)) return list
   seen.add(n)
-  const text = entries(object(raw, objects, n))
+  const body = object(raw, objects, n)
+  const text = entries(body)
   if (!/\/Type\s*\/Struct(?:Elem|TreeRoot)\b/.test(text)) return list
+  const pg = /\/Pg\s+(\d+)\s+\d+\s+R/.exec(body)
   const type = /\/S\s*\/H([1-6])?\b/.exec(text)
-  if (type)
-    list.push({
-      level: type[1] ? Number(type[1]) : 1,
-      page: pageOf(raw, objects, n),
-      se: n,
-    })
+  list.push({
+    n,
+    level: type ? (type[1] ? Number(type[1]) : 1) : 0,
+    pg: pg ? Number(pg[1]) : 0,
+  })
   const kids = /\/K\s*(\[[^\]]*\]|\d+\s+\d+\s+R)/.exec(text)
   if (kids)
     for (const m of kids[1].matchAll(ref))
-      headings(raw, objects, Number(m[1]), list, seen)
+      walk(raw, objects, Number(m[1]), list, seen)
   return list
+}
+
+// The first page named below an element.
+function below(raw, objects, n, seen = new Set()) {
+  if (seen.has(n)) return 0
+  seen.add(n)
+  const body = object(raw, objects, n)
+  const kids = /\/K\s*(\[[^\]]*\]|\d+\s+\d+\s+R)/.exec(entries(body))
+  if (kids)
+    for (const m of kids[1].matchAll(ref)) {
+      const child = Number(m[1])
+      const pg = /\/Pg\s+(\d+)\s+\d+\s+R/.exec(object(raw, objects, child))
+      if (pg) return Number(pg[1])
+      const found = below(raw, objects, child, seen)
+      if (found) return found
+    }
+  return 0
 }
 
 function utf16(text) {
@@ -104,7 +135,7 @@ function add(bytes, titles) {
   const size = /\/Size\s+(\d+)/.exec(tail)
   const prev = /startxref\s+(\d+)/.exec(tail)
   if (!root || !size || !prev) return null
-  const objects = index(raw)
+  const objects = index(raw, Number(prev[1]))
   const catalog = entries(object(raw, objects, Number(root[1])))
   if (!/\/Type\s*\/Catalog\b/.test(catalog) || /\/Outlines\b/.test(catalog))
     return null
@@ -112,13 +143,24 @@ function add(bytes, titles) {
   const pageTree = /\/Pages\s+(\d+)\s+\d+\s+R/.exec(catalog)
   if (!tree || !pageTree) return null
   const order = pages(raw, objects, Number(pageTree[1]))
-  const found = headings(raw, objects, Number(tree[1]))
+  const all = walk(raw, objects, Number(tree[1]))
+  const found = all.filter((el) => el.level)
   if (found.length !== titles.length) return null
-  const nodes = found.map((h, i) => ({
-    level: Number(titles[i][0]) || h.level,
+  // A heading's page: its own /Pg, else the first page named below it, else
+  // the page of the next element that names one. Content flows forward and
+  // headings stay with what follows them, so that element is the nearer one.
+  const pageFor = (el) => {
+    if (el.pg) return el.pg
+    const deep = below(raw, objects, el.n)
+    if (deep) return deep
+    const next = all.slice(all.indexOf(el) + 1).find((other) => other.pg)
+    return next ? next.pg : 0
+  }
+  const nodes = found.map((el, i) => ({
+    level: Number(titles[i][0]) || el.level,
     title: String(titles[i][1] ?? ''),
-    page: order.indexOf(h.page),
-    se: h.se,
+    page: order.indexOf(pageFor(el)),
+    se: el.n,
     kids: [],
   }))
   if (nodes.some((node) => node.page < 0)) return null
