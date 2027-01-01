@@ -31,6 +31,36 @@ const pageOf = (found, n) =>
 const first = (body) => Number(/\/First (\d+) 0 R/.exec(body)[1])
 const dest = (found, n) =>
   new RegExp('/Dest \\[' + pageOf(found, n) + ' 0 R /Fit\\]')
+// What a tagged PDF carries, one line per object worth reading. A heading the
+// outline builder never reaches can sit in an element without /Type, behind an
+// indirect /K array or in an object stream, so nothing here assumes the walk.
+function structure(raw) {
+  const found = objects(raw)
+  const lines = [
+    'objects ' +
+      found.size +
+      ', pages ' +
+      (raw.match(/\/Type\s*\/Page\b/g)?.length ?? 0) +
+      ', xref table ' +
+      /(?:^|\n)xref\b/.test(raw) +
+      ', xref stream ' +
+      /\/Type\s*\/XRef\b/.test(raw) +
+      ', object streams ' +
+      (raw.match(/\/Type\s*\/ObjStm\b/g)?.length ?? 0),
+  ]
+  for (const [n, body] of found) {
+    if (/stream\r?\n/.test(body)) continue
+    const text = body.replace(/\s+/g, ' ').trim()
+    if (
+      /\/Type\s*\/(?:Catalog|StructElem|StructTreeRoot|Page\b)/.test(text) ||
+      /\/S\s*\/(?:H[1-6]?|P|Art|Document|Span|L|Link)\b/.test(text) ||
+      /\/StructParents|\/Pg\s+\d/.test(text) ||
+      text.startsWith('[')
+    )
+      lines.push(n + ' ' + text.slice(0, 300))
+  }
+  return lines
+}
 async function settings({ win, action }, values) {
   await action('settings')
   for (const [name, value] of Object.entries(values))
@@ -207,14 +237,9 @@ test('bookmarks are added to a tagged PDF that Chromium left without an outline'
     [2, '乙页'],
     [3, '丙页'],
   ])
-  if (!added)
-    t.diagnostic(
-      'no outline added; structure: ' +
-        [...objects(raw)]
-          .filter(([, body]) => body.includes('/Type /StructElem'))
-          .map(([n, body]) => n + ' ' + body.replace(/\s+/g, ' ').trim())
-          .join(' | '),
-    )
+  if (!added) t.diagnostic('no outline added; the PDF structure follows')
+  if (!added || process.env.TYPEMD_EXPORT_INSPECT)
+    for (const line of structure(raw)) t.diagnostic(line)
   assert.ok(added)
   if (process.env.TYPEMD_EXPORT_INSPECT)
     await fs.writeFile(

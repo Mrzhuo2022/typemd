@@ -48,7 +48,20 @@ jobs:
           curl -fsSL -o pandoc.tar.gz https://github.com/jgm/pandoc/releases/download/3.15/pandoc-3.15-linux-amd64.tar.gz
           tar -xzf pandoc.tar.gz
           echo "TYPEMD_PANDOC=$PWD/pandoc-3.15/bin/pandoc" >> "$GITHUB_ENV"
+      # macOS prints a tagged PDF without an outline, which the export repairs
+      # from the structure tree; keep what it printed so a failure can be read.
+      - if: runner.os == 'macOS'
+        name: Keep exported files for inspection
+        run: |
+          mkdir -p "$RUNNER_TEMP/inspect"
+          echo "TYPEMD_EXPORT_INSPECT=$RUNNER_TEMP/inspect" >> "$GITHUB_ENV"
       - if: runner.os == 'Linux'
         run: xvfb-run -a npm test
       - if: runner.os != 'Linux'
         run: npm test
+      - if: failure() && runner.os == 'macOS'
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-export-inspect
+          path: ${{ runner.temp }}/inspect
+          if-no-files-found: ignore
