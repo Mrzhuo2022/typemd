@@ -1,4 +1,4 @@
-# TypeMD 0.10.0 与 Typora 功能对照
+# TypeMD 0.11.0 与 Typora 功能对照
 
 这次以 Typora 的官方说明、快捷键表、表格截图、代码块和拼写检查说明为参照。本机没有安装 Typora，未进行双应用同屏操作、像素比对或内存竞赛。下表的验证对象是 TypeMD。Windows 和 Linux 上用 Ctrl，个别组合见「帮助 → 快捷键一览」。
 

@@ -2,7 +2,7 @@
 
 本文件记录 TypeMD 各版本的变化，格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
-## 未发布
+## 0.11.0 - 2027-01-02
 
 ### 新增
 

@@ -1,13 +1,13 @@
 # TypeMD 验证记录
 
-> 本记录的主体是 2026 年 12 月的 0.9.0 内部版本。此后的 0.10.0 新增了原始 HTML 预览、公式编号、文件编码选择、崩溃日志、自定义 Pandoc 命令和 Windows 便携版等功能。0.10.0 的桌面回归测试共 129 项，2027 年 1 月 1 日的 CI 运行中 Windows 与 Ubuntu 各 128 项通过、1 项跳过（便携版用例需要设置 `TYPEMD_PORTABLE_DIR`）。便携版压缩包在本机构建后解压运行核对过：数据目录落在程序旁的 `data` 文件夹，用 ACL 禁止写入时改用系统目录并正常启动。0.10.0 的 Windows 安装包和便携包已在本机构建，`scripts/verify-packages.py` 确认包内代码与构建一致；Windows 与 Linux 的 0.10.0 发行包由 `.github/workflows/desktop.yml` 在各自的 GitHub Actions runner 上构建并上传发行页。macOS 已从 CI 与发行中移除。下文的性能抽样仍是 0.9.0 的数据，尚未在 0.10.0 上重测。
+> 本记录的主体是 2026 年 12 月的 0.9.0 内部版本。此后的 0.10.0 新增了原始 HTML 预览、公式编号、文件编码选择、崩溃日志、自定义 Pandoc 命令和 Windows 便携版等功能。0.10.0 的桌面回归测试共 129 项，2027 年 1 月 1 日的 CI 运行中 Windows 与 Ubuntu 各 128 项通过、1 项跳过（便携版用例需要设置 `TYPEMD_PORTABLE_DIR`）。便携版压缩包在本机构建后解压运行核对过：数据目录落在程序旁的 `data` 文件夹，用 ACL 禁止写入时改用系统目录并正常启动。0.10.0 的 Windows 安装包和便携包已在本机构建，`scripts/verify-packages.py` 确认包内代码与构建一致；Windows 与 Linux 的 0.10.0 发行包由 `.github/workflows/desktop.yml` 在各自的 GitHub Actions runner 上构建并上传发行页。macOS 已从 CI 与发行中移除。0.11.0 新增启动检查更新、按原编码保存、文件夹搜索分页与表格矩形多选，见下文「0.11.0 补充验证」；性能抽样已在 0.10.0 工作树上补测，见「当前工作树复测」。
 
 ### 0.10.0 补充
 
 - 两平台 CI：类型、格式与第三方许可检查通过；Windows 与 Ubuntu 的桌面测试均 128 项通过、1 项跳过（便携版用例）。两个平台都安装 Pandoc 3.15，转换用例不再跳过。
 - 导出用例新增断言，要求 PDF 含字体资源与文字操作符，[导出用例](../tests/export.test.cjs)覆盖分页与书签场景。
 
-### 迭代补充验证（未发布）
+### 0.11.0 补充验证
 
 - 全量回归：`npm run check`、`npm run format:check`、`npm run notices`（无差异）均通过。桌面测试在本机共 156 项：全量运行 152 项通过、0 失败、4 项跳过（3 项 Pandoc 用例需 `TYPEMD_PANDOC`，1 项便携版用例需 `TYPEMD_PORTABLE_DIR`）；随后指定本机 Pandoc 3.13 单独运行 [conversion.test.cjs](../tests/conversion.test.cjs)，5 项全部通过，因此实际只有便携版用例因环境跳过。
 - 本轮修正的回归用例：编码猜测（[encoding.test.cjs](../tests/encoding.test.cjs) 对德语、法语、俄语、日语、韩语、Big5、短 GBK 文本与无 BOM 的 UTF-16 逐一核对自身编码排第一）；文件夹搜索分页与时间预算游标（[search.test.cjs](../tests/search.test.cjs)：快进时钟让预算在第一个检查点用尽，断言游标指向读完的文件且 `pos` 为负、续页无重复无遗漏）；启动检查每会话一次（[update.test.cjs](../tests/update.test.cjs)：第二个窗口不再请求 GitHub，关闭开关的用例改为永不返回的请求桩并放宽到 6 秒）；主题值的函数白名单（[theme.test.cjs](../tests/theme.test.cjs)：`image-set("…")`、`element(…)`、`opacity` 不得进入编辑器与导出）；字数统计中行内代码里的注释标记（[counting.test.cjs](../tests/counting.test.cjs)）。

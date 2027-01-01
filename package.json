@@ -1,6 +1,6 @@
 {
   "name": "typemd",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "TypeMD — 本地优先的 Markdown 桌面编辑器（Electron + CodeMirror 6）",
   "main": "app/main.cjs",
   "scripts": {
