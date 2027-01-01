@@ -1,37 +1,41 @@
-// Temporary probe, not part of the suite: which font lets the macOS export
-// print Chinese text? Latin text prints, Chinese text is dropped entirely.
+// Temporary probe, not part of the suite: does the export font stack keep
+// Chinese and Latin text in the macOS PDF?
 const test = require('node:test')
 const zlib = require('node:zlib')
 const fs = require('node:fs/promises'),
   path = require('node:path')
 const { launch } = require('./launch.cjs')
 
-const app =
-  "'Segoe UI','PingFang SC','Microsoft YaHei UI','Noto Sans CJK SC',sans-serif"
-const page = (family, latin) =>
+const base = '"Heiti SC",system-ui,"Microsoft YaHei",sans-serif'
+const page = (family, text) =>
   `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><style>
 @page{size:A4;margin:18mm}
 body{font-family:${family}}
 h1{font-size:32px}h2{font-size:24px}h3{font-size:18.71px}
 .pb{height:1px;background:#ddd;page-break-after:always}
 </style></head><body>
-<h1>${latin ? 'Alpha' : '甲页'}</h1><div class="pb"></div>
-<h2>${latin ? 'Beta' : '乙页'}</h2><div class="pb"></div>
-<h3>${latin ? 'Gamma' : '丙页'}</h3><p>${latin ? 'Body' : '正文'}</p>
+<h1>${text[0]}</h1><div class="pb"></div>
+<h2>${text[1]}</h2><div class="pb"></div>
+<h3>${text[2]}</h3><p>${text[3]}</p>
 </body></html>`
 
+const zh = ['甲页', '乙页', '丙页', '正文']
+const en = ['Alpha', 'Beta', 'Gamma', 'Body']
+const mixed = ['甲页 Alpha', '乙页 Beta', '丙页 Gamma', '正文 Body 123']
 const variants = [
-  { name: 'app-stack', family: app },
-  { name: 'sans-serif', family: 'sans-serif' },
-  { name: 'pingfang', family: '"PingFang SC"' },
-  { name: 'heiti', family: '"Heiti SC"' },
-  { name: 'stheiti', family: 'STHeiti' },
-  { name: 'songti', family: '"Songti SC"' },
-  { name: 'stsong', family: 'STSong' },
-  { name: 'hiragino', family: '"Hiragino Sans GB"' },
-  { name: 'arial-unicode', family: '"Arial Unicode MS"' },
-  { name: 'noto', family: '"Noto Sans CJK SC"' },
-  { name: 'latin-control', family: 'Helvetica,sans-serif', latin: true },
+  {
+    name: 'old-base',
+    family: 'system-ui,"Microsoft YaHei",sans-serif',
+    text: zh,
+  },
+  { name: 'new-base-cjk', family: base, text: zh },
+  { name: 'new-base-mixed', family: base, text: mixed },
+  {
+    name: 'theme-replaced',
+    family: "'Segoe UI','Heiti SC','Microsoft YaHei',sans-serif",
+    text: mixed,
+  },
+  { name: 'mono', family: 'Consolas,monospace', text: en },
 ]
 
 function report(bytes) {
@@ -52,10 +56,13 @@ function report(bytes) {
   const body = streams.join(' ')
   return [
     'bytes ' + bytes.length,
-    'objects ' + (raw.match(/(?:^|\n)\d+ 0 obj\b/g) || []).length,
     'pages ' + (raw.match(/\/Type\s*\/Page\b/g) || []).length,
     'font ' + /\/Type\s*\/Font\b/.test(raw),
     'text ops ' + (body.match(/\bT[jJ]\b/g) || []).length,
+    'streams with text ' +
+      streams.filter((s) => /\bT[jJ]\b/.test(s)).length +
+      '/' +
+      streams.length,
     'tagged ' + raw.includes('/StructTreeRoot'),
   ].join(' | ')
 }
@@ -135,7 +142,7 @@ test(
             if (!view.isDestroyed()) view.destroy()
           }
         },
-        { ...v, html: page(v.family, v.latin) },
+        { ...v, html: page(v.family, v.text) },
       )
       let line
       try {

@@ -183,7 +183,11 @@ function outline(headings: NodeListOf<Element>) {
   }
   return details.outerHTML
 }
-const css = `.manual-break{break-after:page;page-break-after:always}.diagram-export{text-align:center}body{margin:0 auto;max-width:800px;padding:40px 24px}article{font:16px/1.8 system-ui,"Microsoft YaHei",sans-serif;color:#30343a;overflow-wrap:anywhere}h1,h2{border-bottom:1px solid #ddd;padding-bottom:.3em}a{color:#3975b9}blockquote{color:#64717b;border-left:4px solid #ced8df;margin:1em 0;padding-left:1em}img,svg{max-width:100%}p>img:only-child{display:block;margin:auto}pre,code{font:14px/1.6 Consolas,monospace;background:#f5f6f8;border-radius:4px}code{padding:2px 5px}pre{padding:1em;white-space:pre-wrap}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ddd;padding:5px 12px}th,tr:nth-child(2n){background:#f7f8f9}.task-list-item{list-style:none}.hljs-keyword{color:#bc405d}.hljs-string{color:#398452}.hljs-title{color:#3768b7}h1,h2,h3{break-after:avoid}tr,pre,blockquote,svg,img{break-inside:avoid}math[display=block]{margin:1em 0}`
+// Heiti SC comes first: Skia cannot embed PingFang SC, which system-ui and
+// sans-serif resolve Chinese text to on macOS, and drops such text from the
+// PDF entirely. Neither font exists on Windows or Linux, so nothing changes
+// there.
+const css = `.manual-break{break-after:page;page-break-after:always}.diagram-export{text-align:center}body{margin:0 auto;max-width:800px;padding:40px 24px}article{font:16px/1.8 "Heiti SC",system-ui,"Microsoft YaHei",sans-serif;color:#30343a;overflow-wrap:anywhere}h1,h2{border-bottom:1px solid #ddd;padding-bottom:.3em}a{color:#3975b9}blockquote{color:#64717b;border-left:4px solid #ced8df;margin:1em 0;padding-left:1em}img,svg{max-width:100%}p>img:only-child{display:block;margin:auto}pre,code{font:14px/1.6 Consolas,monospace;background:#f5f6f8;border-radius:4px}code{padding:2px 5px}pre{padding:1em;white-space:pre-wrap}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ddd;padding:5px 12px}th,tr:nth-child(2n){background:#f7f8f9}.task-list-item{list-style:none}.hljs-keyword{color:#bc405d}.hljs-string{color:#398452}.hljs-title{color:#3768b7}h1,h2,h3{break-after:avoid}tr,pre,blockquote,svg,img{break-inside:avoid}math[display=block]{margin:1em 0}`
 export async function render(kind: string, source: string, name: string) {
   const title = name.replace(/\.[^.]+$/, '')
   const article = $('article')
