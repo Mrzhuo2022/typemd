@@ -1,5 +1,6 @@
-const { app, BrowserWindow } = require('electron')
+const { BrowserWindow } = require('electron')
 const { randomUUID } = require('node:crypto')
+const outline = require('./outline.cjs')
 const jobs = new Map()
 
 // The export document is ephemeral, offline, and has no editor preload.
@@ -16,7 +17,7 @@ function page(path) {
     },
   })
 }
-function pdf(wc, options) {
+async function pdf(wc, options) {
   const margin = [10, 15, 18, 20, 25, 30].includes(options.margin)
     ? options.margin / 25.4
     : 18 / 25.4
@@ -24,7 +25,7 @@ function pdf(wc, options) {
     '<div style="margin:auto;font:11px sans-serif;color:#555;max-width:86%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span class="title"></span></div>'
   const footer =
     '<div style="margin:auto;font:11px sans-serif;color:#555"><span class="pageNumber"></span> / <span class="totalPages"></span></div>'
-  return wc.printToPDF({
+  const bytes = await wc.printToPDF({
     printBackground: true,
     pageSize: ['A3', 'A4', 'A5', 'Letter', 'Legal'].includes(options.paper)
       ? options.paper
@@ -37,6 +38,13 @@ function pdf(wc, options) {
     headerTemplate: options.header ? header : '<span></span>',
     footerTemplate: options.pages ? footer : '<span></span>',
   })
+  // Chromium prints a tagged PDF with no outline on macOS. Add the bookmarks
+  // from the structure tree when it left them out.
+  if (!options.outline || bytes.includes('/Outlines')) return bytes
+  const titles = await wc.executeJavaScript(
+    'Array.from(document.querySelectorAll("h1,h2,h3,h4,h5,h6"),h=>[Number(h.tagName[1]),h.textContent.trim()])',
+  )
+  return outline.add(bytes, titles) || bytes
 }
 async function capture(wc, width, ext, quality) {
   // Use CSS pixels for deterministic output across desktop scale factors.
@@ -83,54 +91,40 @@ async function publish({ html, ext, options = {} }) {
   const width = [640, 800, 960, 1080, 1280, 1600].includes(options.width)
     ? options.width
     : 960
-  // The PDF outline is taken from an accessibility tree snapshot of the page,
-  // and nothing asks for that tree on a hidden macOS window: two CI runs
-  // produced no outline there. Borrow accessibility support for the export
-  // and put the previous state back afterwards.
-  const a11y =
-    ext === 'pdf' && !!options.outline && !app.isAccessibilitySupportEnabled()
-  if (a11y) app.setAccessibilitySupportEnabled(true)
+  const view = new BrowserWindow({
+    show: false,
+    frame: false,
+    skipTaskbar: true,
+    width,
+    height: 600,
+    useContentSize: true,
+    enableLargerThanScreen: true,
+    webPreferences: {
+      // A hidden native window can stop submitting frames when occluded.
+      offscreen: ext !== 'pdf',
+      sandbox: true,
+      contextIsolation: true,
+      nodeIntegration: false,
+      backgroundThrottling: false,
+      spellcheck: false,
+    },
+  })
+  const key = '/' + randomUUID()
+  jobs.set(key, html)
   try {
-    const view = new BrowserWindow({
-      show: false,
-      frame: false,
-      skipTaskbar: true,
-      width,
-      height: 600,
-      useContentSize: true,
-      enableLargerThanScreen: true,
-      webPreferences: {
-        // A hidden native window can stop submitting frames when occluded.
-        offscreen: ext !== 'pdf',
-        sandbox: true,
-        contextIsolation: true,
-        nodeIntegration: false,
-        backgroundThrottling: false,
-        spellcheck: false,
-      },
-    })
-    const key = '/' + randomUUID()
-    jobs.set(key, html)
-    try {
-      const wc = view.webContents
-      wc.setWindowOpenHandler(() => ({ action: 'deny' }))
-      wc.on('will-navigate', (event) => event.preventDefault())
-      await wc.loadURL('typemd://publish' + key)
-      // The snapshot reads the laid-out page, so lay it out and give the
-      // window two frames to submit before printing. A window that submits
-      // none still prints after the short wait.
-      await wc.executeJavaScript(
-        'Promise.all([document.fonts.ready,...Array.from(document.images,i=>i.decode().catch(()=>null))]).then(()=>{void document.documentElement.offsetHeight;return new Promise(r=>{const done=()=>r(true);requestAnimationFrame(()=>requestAnimationFrame(done));setTimeout(done,500)})})',
-      )
-      return ext === 'pdf'
-        ? await pdf(wc, options)
-        : await capture(wc, width, ext, options.quality)
-    } finally {
-      jobs.delete(key)
-      if (!view.isDestroyed()) view.destroy()
-    }
+    const wc = view.webContents
+    wc.setWindowOpenHandler(() => ({ action: 'deny' }))
+    wc.on('will-navigate', (event) => event.preventDefault())
+    await wc.loadURL('typemd://publish' + key)
+    await wc.executeJavaScript(
+      'Promise.all([document.fonts.ready,...Array.from(document.images,i=>i.decode().catch(()=>null))]).then(()=>true)',
+    )
+    return ext === 'pdf'
+      ? await pdf(wc, options)
+      : await capture(wc, width, ext, options.quality)
   } finally {
-    if (a11y) app.setAccessibilitySupportEnabled(false)
+    jobs.delete(key)
+    if (!view.isDestroyed()) view.destroy()
   }
 }
 module.exports = { page, publish }

@@ -5,6 +5,32 @@ const fs = require('node:fs/promises'),
   path = require('node:path')
 const JSZip = require('jszip')
 const text = require('./export-fixture.cjs')
+const { add } = require('../app/outline.cjs')
+// Object bodies by number, to check an outline without a PDF parser.
+function objects(raw) {
+  const found = new Map()
+  for (const m of raw.matchAll(/(?:^|\n)(\d+) 0 obj\b/g))
+    found.set(Number(m[1]), raw.slice(m.index, raw.indexOf('endobj', m.index)))
+  return found
+}
+const titleHex = (title) =>
+  Buffer.from('\ufeff' + title, 'utf16le')
+    .swap16()
+    .toString('hex')
+    .toUpperCase()
+const byTitle = (found, title) =>
+  [...found.values()].find((body) =>
+    body.includes('/Title <' + titleHex(title) + '>'),
+  )
+const pageOf = (found, n) =>
+  [...found].find(
+    ([, body]) =>
+      /\/Type \/Page\b/.test(body) &&
+      body.includes('/StructParents ' + n + '\n'),
+  )?.[0]
+const first = (body) => Number(/\/First (\d+) 0 R/.exec(body)[1])
+const dest = (found, n) =>
+  new RegExp('/Dest \\[' + pageOf(found, n) + ' 0 R /Fit\\]')
 async function settings({ win, action }, values) {
   await action('settings')
   for (const [name, value] of Object.entries(values))
@@ -132,29 +158,28 @@ test('manual page breaks, landscape paper, PDF bookmarks and isolated output win
     'PDF 页脚显示页码和总页数': true,
     'PDF 页边距（毫米）': 20,
   })
-  const a11y = await app.evaluate(({ app }) =>
-    app.isAccessibilitySupportEnabled(),
-  )
   const bytes = await output(env, 'pdf', '%PDF')
   const raw = bytes.toString('latin1')
   assert.match(raw, /\/MediaBox\s*\[0 0 792 612\]/)
   assert.equal(raw.match(/\/Type\s*\/Page\b/g)?.length, 2)
-  // macOS produced no outline in two CI runs. The export now enables
-  // accessibility for the print; report there until a run confirms it.
-  if (process.platform === 'darwin')
-    t.diagnostic(
-      'PDF outlines: ' +
-        (raw.includes('/Outlines') ? 'yes' : 'no') +
-        ', structure tree: ' +
-        (raw.includes('/StructTreeRoot') ? 'yes' : 'no') +
-        ', headings: ' +
-        (raw.match(/\/S\s*\/H[1-6]?\b/g)?.length ?? 0),
-    )
-  else assert.ok(raw.includes('/Outlines'))
-  // Accessibility support is only borrowed for the export.
+  assert.ok(raw.includes('/Outlines'))
+  // macOS prints a tagged PDF without an outline; the export adds its own.
+  if (process.platform === 'darwin') {
+    const found = objects(raw)
+    const h1 = byTitle(found, '甲页'),
+      h2 = byTitle(found, '乙页')
+    assert.ok(h1 && h2)
+    assert.match(h1, dest(found, 0))
+    assert.match(h2, dest(found, 1))
+    assert.equal(found.get(first(h1)), h2)
+  }
+  // Nothing is added when the PDF already has an outline.
   assert.equal(
-    await app.evaluate(({ app }) => app.isAccessibilitySupportEnabled()),
-    a11y,
+    add(bytes, [
+      [1, '甲页'],
+      [2, '乙页'],
+    ]),
+    null,
   )
   assert.equal(
     await app.evaluate(
@@ -165,6 +190,52 @@ test('manual page breaks, landscape paper, PDF bookmarks and isolated output win
   await action('undo')
   await win.waitForSelector('.widget.pageBreak', { state: 'detached' })
   assert.deepEqual(err, [])
+})
+test('bookmarks are added to a tagged PDF that Chromium left without an outline', async (t) => {
+  const env = await launch(
+    t,
+    '书签.md',
+    '# 甲页\n\n<!-- pagebreak -->\n\n## 乙页\n\n<!-- pagebreak -->\n\n### 丙页\n\n正文',
+  )
+  await settings(env, { 'PDF 标题书签': false })
+  const bytes = await output(env, 'pdf', '%PDF')
+  const raw = bytes.toString('latin1')
+  assert.ok(!raw.includes('/Outlines'))
+  assert.ok(raw.includes('/StructTreeRoot'))
+  const added = add(bytes, [
+    [1, '甲页'],
+    [2, '乙页'],
+    [3, '丙页'],
+  ])
+  assert.ok(added)
+  if (process.env.TYPEMD_EXPORT_INSPECT)
+    await fs.writeFile(
+      path.join(process.env.TYPEMD_EXPORT_INSPECT, 'inspect.outline.pdf'),
+      added,
+    )
+  const out = added.toString('latin1')
+  const found = objects(out)
+  const h1 = byTitle(found, '甲页'),
+    h2 = byTitle(found, '乙页'),
+    h3 = byTitle(found, '丙页')
+  assert.ok(h1 && h2 && h3)
+  assert.match(h1, dest(found, 0))
+  assert.match(h2, dest(found, 1))
+  assert.match(h3, dest(found, 2))
+  // Each heading opens the next deeper one, and the root opens the first.
+  assert.equal(found.get(first(h1)), h2)
+  assert.equal(found.get(first(h2)), h3)
+  assert.doesNotMatch(h3, /\/First/)
+  const root = [...found.values()].find((body) =>
+    body.includes('/Type /Outlines'),
+  )
+  assert.equal(found.get(first(root)), h1)
+  assert.match(root, /\/Count 3/)
+  assert.equal(out.match(/\/Type\s*\/Page\b/g)?.length, 3)
+  // Nothing is added when the titles do not match the document.
+  assert.equal(add(bytes, [[1, '甲页']]), null)
+  assert.equal(add(bytes, []), null)
+  assert.deepEqual(env.err, [])
 })
 test('PNG and JPEG fit full document at requested width beyond screen height', async (t) => {
   const env = await launch(
