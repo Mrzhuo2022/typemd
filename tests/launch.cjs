@@ -33,7 +33,7 @@ async function launch(t, file, content, existing) {
   })
   const win = await app.firstWindow()
   // The hosted macOS runners start Electron and load KaTeX more slowly.
-  win.setDefaultTimeout(process.platform === 'darwin' ? 10000 : 5000)
+  win.setDefaultTimeout(process.platform === 'darwin' ? 20000 : 5000)
   const err = []
   win.on('pageerror', (e) => err.push(e.message))
   win.on('console', (m) => {
@@ -92,7 +92,8 @@ async function launch(t, file, content, existing) {
     )
   const read = (target) => fs.readFile(path.join(root, target), 'utf8')
   const until = async (target, part) => {
-    const end = Date.now() + 12000
+    // PDF export on the hosted macOS runners can take longer than the rest.
+    const end = Date.now() + (process.platform === 'darwin' ? 30000 : 12000)
     while (Date.now() < end) {
       if ((await read(target).catch(() => '')).includes(part)) return
       await win.waitForTimeout(100)
