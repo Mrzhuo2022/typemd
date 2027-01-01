@@ -94,6 +94,12 @@ jobs:
           path: assets
           pattern: TypeMD-*
           merge-multiple: true
+      # The artifacts keep the version folder; the release lists files at its
+      # root, so flatten them before checksums and upload.
+      - name: Flatten
+        run: |
+          cd assets
+          for dir in */; do mv "$dir"* . && rmdir "$dir"; done
       - name: Checksums
         run: (cd assets && sha256sum * > SHA256SUMS.txt)
       - name: Upload to the release
