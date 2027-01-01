@@ -1,7 +1,7 @@
 // Bookmarks for a tagged PDF that Chromium printed without an outline, which
-// is what it does on macOS. The page of each heading comes from the structure
-// tree the tagged PDF already carries; the caller supplies the heading text in
-// document order. Page content is never read.
+// it does whenever it could not embed the text. The page of each heading comes
+// from the structure tree the tagged PDF already carries; the caller supplies
+// the heading text in document order. Page content is never read.
 
 const ref = /(\d+)\s+\d+\s+R/g
 

@@ -2,9 +2,7 @@
   box-sizing: border-box;
 }
 :root {
-  font-family:
-    'Segoe UI', 'PingFang SC', 'Microsoft YaHei UI', 'Noto Sans CJK SC',
-    sans-serif;
+  font-family: 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans CJK SC', sans-serif;
   font-size: 13px;
 }
 body {
@@ -23,8 +21,8 @@ body {
   --green: #278054;
   --violet: #744fc6;
   --mark: #fff1a8;
-  --font: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  --mono: 'Cascadia Mono', Consolas, Menlo, 'Liberation Mono', monospace;
+  --font: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  --mono: 'Cascadia Mono', Consolas, 'Liberation Mono', monospace;
   color: var(--fg);
   background: var(--bg);
   margin: 0;
@@ -183,11 +181,6 @@ header button {
   background: #d52939;
   color: white;
 }
-.mac header {
-  padding-left: 82px;
-}
-.mac header img,
-.mac #controls,
 .fullscreen header {
   display: none;
 }

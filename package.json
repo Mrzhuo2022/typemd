@@ -13,7 +13,6 @@
     "pack": "npm run build && electron-builder --dir",
     "dist": "npm run build && electron-builder",
     "dist:linux": "npm run build && electron-builder --linux dir --x64 && python scripts/linux-archive.py",
-    "dist:mac-cross": "npm run build && node scripts/macos-cross.mjs",
     "dist:portable": "npm run build && electron-builder --win dir --x64 && python scripts/win-portable.py",
     "bench": "npm run build && node tests/bench/performance.cjs && node tests/bench/navigation-bench.cjs",
     "screenshots": "npm run build && node scripts/screenshots.cjs",
@@ -110,11 +109,6 @@
         "role": "Editor"
       }
     ],
-    "mac": {
-      "target": "zip",
-      "category": "public.app-category.productivity",
-      "identity": "-"
-    },
     "linux": {
       "target": "AppImage",
       "category": "Office"

@@ -2,6 +2,12 @@
 
 本文件记录 TypeMD 各版本的变化，格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 未发布
+
+### 变更
+
+- 移除 macOS 的全部残留：交叉构建与打包脚本、`dist:mac-cross` 命令和 `mac` 打包目标，应用与测试中的 `darwin` 分支、⌘ 键位映射、`.mac` 样式和只为 macOS PDF 导出做的字体替换。应用只面向 Windows 和 Linux，两个平台上的行为不变。
+
 ## 0.11.0 - 2027-01-02
 
 ### 新增

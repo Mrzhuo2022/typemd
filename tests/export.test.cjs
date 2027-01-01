@@ -222,17 +222,6 @@ test('manual page breaks, landscape paper, PDF bookmarks and isolated output win
   assert.match(raw, /\/MediaBox\s*\[0 0 792 612\]/)
   assert.equal(raw.match(/\/Type\s*\/Page\b/g)?.length, 2)
   assert.ok(raw.includes('/Outlines'))
-  // The bookmarks are Chromium's own whenever it could embed the text, and the
-  // export's when it could not.
-  if (process.platform === 'darwin') {
-    const found = objects(raw)
-    const h1 = byTitle(found, '甲页'),
-      h2 = byTitle(found, '乙页')
-    assert.ok(h1 && h2)
-    assert.match(h1, dest(found, 0))
-    assert.match(h2, dest(found, 1))
-    assert.equal(found.get(first(h1)), h2)
-  }
   // Nothing is added when the PDF already has an outline.
   assert.equal(
     add(bytes, [

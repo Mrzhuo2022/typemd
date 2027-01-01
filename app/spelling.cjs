@@ -1,14 +1,12 @@
 const { app, session } = require('electron')
 const path = require('node:path')
 const files = require('./files.cjs')
-const mac = process.platform === 'darwin'
 const config = path.join(app.getPath('userData'), 'spelling.txt')
 let current = ''
-const available = () =>
-  mac ? ['system'] : session.defaultSession.availableSpellCheckerLanguages
+const available = () => session.defaultSession.availableSpellCheckerLanguages
 function apply(code) {
   const ses = session.defaultSession
-  if (code && !mac) ses.setSpellCheckerLanguages([code])
+  if (code) ses.setSpellCheckerLanguages([code])
   ses.setSpellCheckerEnabled(!!code)
   current = code
 }
@@ -42,9 +40,7 @@ function change(code, broadcast) {
     }))
 }
 async function info() {
-  const words = mac
-    ? []
-    : await session.defaultSession.listWordsInSpellCheckerDictionary()
+  const words = await session.defaultSession.listWordsInSpellCheckerDictionary()
   return { languages: available(), current, words: words.sort() }
 }
 function remove(word) {

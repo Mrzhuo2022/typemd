@@ -1,25 +1,4 @@
-import { mac, node, modal, stored } from './shared'
-const alternates: Record<string, string> = {
-  quick: 'Ctrl+Shift+O',
-  folder: 'Ctrl+Alt+Shift+O',
-  table: 'Ctrl+Alt+T',
-  fence: 'Ctrl+Alt+C',
-  formula: 'Ctrl+Alt+B',
-  quote: 'Ctrl+Alt+Q',
-  ol: 'Ctrl+Alt+O',
-  ul: 'Ctrl+Alt+U',
-  strike: 'Control+Shift+`',
-  image: 'Ctrl+Control+I',
-  outline: 'Ctrl+Control+1',
-  articles: 'Ctrl+Control+2',
-  files: 'Ctrl+Control+3',
-  full: 'Ctrl+Alt+F',
-  next: 'Ctrl+G',
-  prev: 'Ctrl+Shift+G',
-  goto: 'Ctrl+Alt+G',
-  switchWindow: 'Ctrl+`',
-  previousWindow: 'Control+Shift+Tab',
-}
+import { node, modal, stored } from './shared'
 const fixed = new Set([
   'copy',
   'cut',
@@ -29,16 +8,6 @@ const fixed = new Set([
   'undo',
   'redo',
 ])
-export function hot(s: string) {
-  return mac
-    ? s
-        .replace('Ctrl', '⌘')
-        .replace('Control', '⌃')
-        .replace('Shift', '⇧')
-        .replace('Alt', '⌥')
-        .replaceAll('+', '')
-    : s
-}
 export function chord(e: KeyboardEvent) {
   const key = e.code.startsWith('Key')
     ? e.code.slice(3)
@@ -59,8 +28,7 @@ export function chord(e: KeyboardEvent) {
           Space: 'Space',
         }[e.code] || e.key
   return (
-    ((mac ? e.metaKey : e.ctrlKey) ? 'Ctrl+' : '') +
-    (mac && e.ctrlKey ? 'Control+' : '') +
+    (e.ctrlKey ? 'Ctrl+' : '') +
     (e.altKey ? 'Alt+' : '') +
     (e.shiftKey ? 'Shift+' : '') +
     key
@@ -71,9 +39,7 @@ export function keymapFor(menus: Record<string, string[][]>) {
     list
       .filter(([id]) => id && id !== 'recent')
       .map((item) => {
-        const [id, name, shortcut = ''] = item
-        const base =
-          mac && Object.hasOwn(alternates, id) ? alternates[id] : shortcut
+        const [id, name, base = ''] = item
         return { id, name, group, item, base }
       }),
   )
@@ -90,7 +56,7 @@ export function keymapFor(menus: Record<string, string[][]>) {
       item[2] = key
       if (key) shortcuts.set(key.toLowerCase(), id)
       if (key !== base && base) oldKeys.add(base.toLowerCase())
-      labels.set(id, name + (key ? '  ' + hot(key) : ''))
+      labels.set(id, name + (key ? '  ' + key : ''))
     }
     for (const b of document.querySelectorAll<HTMLElement>('[data-keylabel]')) {
       b.title = labels.get(b.dataset.action!) || ''
@@ -124,7 +90,7 @@ export function keymapFor(menus: Record<string, string[][]>) {
       for (const { id, name, item, group: section, base } of entries) {
         const key = item[2]
         if (
-          ![name, section, id, key, hot(key)].some((x) =>
+          ![name, section, id, key].some((x) =>
             x.toLowerCase().replace(/\s+/g, '').includes(term),
           )
         )
@@ -140,14 +106,14 @@ export function keymapFor(menus: Record<string, string[][]>) {
         const button = node(
           'button',
           'keyRecord',
-          key ? hot(key) : '未设置',
+          key || '未设置',
         ) as HTMLButtonElement
         button.setAttribute('aria-label', '设置' + name + '快捷键')
         function assign(value: string) {
           const owner = shortcuts.get(value.toLowerCase())
           if (owner && owner !== id) {
             info.textContent =
-              hot(value) +
+              value +
               ' 已用于「' +
               entries.find((x) => x.id === owner)?.name +
               '」，请先清除原绑定。'
@@ -181,7 +147,7 @@ export function keymapFor(menus: Record<string, string[][]>) {
           button.classList.add('recording')
           stop = () => {
             button.classList.remove('recording')
-            button.textContent = key ? hot(key) : '未设置'
+            button.textContent = key || '未设置'
             button.onkeydown = button.onblur = null
             stop = undefined
             instruction()
@@ -204,10 +170,7 @@ export function keymapFor(menus: Record<string, string[][]>) {
             const key = chord(e)
             if (['Backspace', 'Delete'].includes(key)) return assign('')
             if (
-              (!e.ctrlKey &&
-                !e.altKey &&
-                !(mac && e.metaKey) &&
-                !/^F\d+$/.test(e.key)) ||
+              (!e.ctrlKey && !e.altKey && !/^F\d+$/.test(e.key)) ||
               ['F10', 'Alt+F4', 'Ctrl+Enter', 'Ctrl+Shift+Backspace'].includes(
                 key,
               ) ||

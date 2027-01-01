@@ -7,7 +7,7 @@ import {
 } from '@codemirror/view'
 import { StateField, StateEffect, EditorState } from '@codemirror/state'
 import { syntaxTree } from '@codemirror/language'
-import { node, mac, ctx } from './shared'
+import { node, ctx } from './shared'
 import { settings, icon } from './ui'
 import { prepareMath } from './numbering'
 
@@ -214,7 +214,7 @@ export class BlockPreview extends WidgetType {
     const el = node('div', 'livePreview ' + this.kind + 'Preview')
     const bar = node('div', 'previewBar')
     const done = node('button', 'finishBlock', '完成')
-    done.title = '结束编辑  ' + (mac ? '⌘ ↵' : 'Ctrl+Enter')
+    done.title = '结束编辑  Ctrl+Enter'
     done.prepend(icon('yes', 14))
     done.onmousedown = (e) => e.preventDefault()
     done.onclick = () => finishEditing(view, el)

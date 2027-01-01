@@ -2,7 +2,6 @@ import type { Footnote } from './notes'
 declare global {
   interface Window {
     desktop: {
-      platform: string
       invoke: (cmd: string, data?: unknown) => Promise<any>
       listen: (fn: (name: string, data?: any) => void) => void
       path: (file: File) => string
@@ -10,7 +9,6 @@ declare global {
   }
 }
 export const $ = (s: string) => document.querySelector<HTMLElement>(s)!
-export const mac = window.desktop.platform === 'darwin'
 export const call = window.desktop.invoke
 export const basename = (f: string) => f.split(/[/\\]/).pop() || f
 // Settings and lists are read back while the editor starts. A damaged one

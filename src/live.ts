@@ -272,7 +272,7 @@ class Rendered extends WidgetType {
         const link = target.closest('a')
         if (link?.getAttribute('href')) {
           e.preventDefault()
-          // Links follow the Markdown rule: Ctrl or ⌘ click opens them.
+          // Links follow the Markdown rule: Ctrl click opens them.
           if (e.ctrlKey || e.metaKey) emit('linkTo', link.getAttribute('href'))
           else reveal()
         }

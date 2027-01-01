@@ -38,8 +38,8 @@ async function pdf(wc, options) {
     headerTemplate: options.header ? header : '<span></span>',
     footerTemplate: options.pages ? footer : '<span></span>',
   })
-  // Chromium prints a tagged PDF with no outline on macOS. Add the bookmarks
-  // from the structure tree when it left them out.
+  // Chromium prints a tagged PDF with no outline when it could not embed the
+  // text. Add the bookmarks from the structure tree when it left them out.
   if (!options.outline || bytes.includes('/Outlines')) return bytes
   const titles = await wc.executeJavaScript(
     'Array.from(document.querySelectorAll("h1,h2,h3,h4,h5,h6"),h=>[Number(h.tagName[1]),h.textContent.trim()])',

@@ -92,7 +92,7 @@ function track(win, applied) {
       clearTimeout(timer)
       timer = setTimeout(update, 400)
     })
-  // Windows and macOS report the rectangle the user asked for.
+  // Windows reports the rectangle the user asked for.
   win.on('will-resize', request)
   win.on('will-move', request)
   // The app may quit right after the last window closes, so finish now.

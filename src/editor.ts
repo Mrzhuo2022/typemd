@@ -239,13 +239,11 @@ export function state(text: string, pos = 0) {
       keymap.of([
         {
           key: 'Home',
-          mac: 'Meta-ArrowLeft',
           run: (v) => codeBoundary(v, false) || home(v),
           shift: (v) => codeBoundary(v, false, true) || home(v, true),
         },
         {
           key: 'End',
-          mac: 'Meta-ArrowRight',
           run: (v) => finishLine(v),
           shift: (v) => finishLine(v, true),
         },

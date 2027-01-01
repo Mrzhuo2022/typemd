@@ -371,10 +371,7 @@ export async function useTheme(key: string, refresh = false) {
 export function exportStyles(enabled: boolean) {
   if (!enabled) return ''
   const body = getComputedStyle(document.body),
-    // Skia cannot embed PingFang SC in a PDF and drops the text instead, so
-    // the exported document asks for Heiti SC, which macOS resolves Chinese
-    // text to. Stacks without PingFang SC are left alone.
-    font = body.getPropertyValue('--font').replace(/PingFang SC/g, 'Heiti SC')
+    font = body.getPropertyValue('--font')
   const style = (prop: string) => body.getPropertyValue(prop)
   return (
     'body,article{color:' +

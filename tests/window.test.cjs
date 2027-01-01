@@ -15,8 +15,8 @@ test('window size, position and maximized state survive a restart', async (t) =>
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'typemd-window-'))
   const first = await launch(t, '一篇.md', '正文', dir)
   const defaults = await bounds(first.app)
-  // The window has to fit the work area: on the 1024×768 display of a hosted
-  // macOS runner the system shifts one that would not, by its own measure.
+  // The window has to fit the work area: on a small display the system
+  // shifts one that would not, by its own measure.
   const work = await first.app.evaluate(
     ({ screen }) => screen.getPrimaryDisplay().workArea,
   )
@@ -37,9 +37,9 @@ test('window size, position and maximized state survive a restart', async (t) =>
   const rect = await bounds(second.app)
   assert.ok(near(rect, wanted), JSON.stringify(rect))
   // Restoring what was saved must not grow the window again. Each launch is
-  // rounded by the system on its own (macOS reported 675 and then 677 for
-  // one request), so compare within the same tolerance the state file uses:
-  // a drift would show as a rectangle beyond it, and as one that grows.
+  // rounded by the system on its own, so compare within the same tolerance the
+  // state file uses: a drift would show as a rectangle beyond it, and as one
+  // that grows.
   await second.app.close()
   const again = await launch(t, '再一篇.md', '二', dir)
   const onceMore = await bounds(again.app)

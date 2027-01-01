@@ -69,7 +69,7 @@ test('the About box names the data folder in use', async (t) => {
     '# 关于\n\n正文',
   )
   const dataDir = await app.evaluate(({ app }) => app.getPath('userData'))
-  // macOS reports the real path behind the /var symlink.
+  // A CI runner hands out the temp folder under an 8.3 short name.
   assert.equal(await fs.realpath(dataDir), await fs.realpath(root))
   await action('about')
   const line = win.locator('dialog[open] .aboutData')

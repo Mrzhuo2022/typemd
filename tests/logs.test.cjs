@@ -35,8 +35,8 @@ test('startup, renderer errors and a renderer crash reach the local log', async 
     /\[renderer\] \[error\] typemd-log-probe\nTypeError: typemd-log-probe\n\s+at /,
   )
   assert.ok(!text.includes('# 日志'), 'documents never enter the log')
-  // The Help entry opens that same folder (macOS reports the real path
-  // behind the /var symlink).
+  // The Help entry opens that same folder (a CI runner may report the 8.3
+  // short name of the temp folder).
   assert.equal(
     await fs.realpath(
       await win.evaluate(() => window.desktop.invoke('logDir')),

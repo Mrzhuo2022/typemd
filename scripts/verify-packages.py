@@ -43,6 +43,3 @@ if portable.exists():
         verify('win-x64-portable', z.read('TypeMD/resources/app.asar'))
 with tarfile.open(out / f'TypeMD-{version}-linux-x64.tar.gz') as tar:
     verify('linux-x64', tar.extractfile('TypeMD/resources/app.asar').read())
-for arch in ('arm64', 'x64'):
-    with zipfile.ZipFile(out / f'TypeMD-{version}-mac-{arch}-unsigned.zip') as z:
-        verify('mac-' + arch, z.read('TypeMD.app/Contents/Resources/app.asar'))

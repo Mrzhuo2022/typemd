@@ -30,10 +30,8 @@ test('clicking a rendered image opens a viewer, modified clicks edit the source'
       document.querySelector('.cm-content').matches(':focus'),
     ),
   )
-  // ⌃-click is a right click on macOS, so the modified click uses ⌘ there.
-  await picture.click({
-    modifiers: process.platform === 'darwin' ? ['Meta'] : ['Control'],
-  })
+  // A modified click enters the Markdown instead of opening the viewer.
+  await picture.click({ modifiers: ['Control'] })
   await picture.waitFor({ state: 'hidden' })
   assert.ok(
     (await win.locator('.cm-content').textContent()).includes('![图标]'),

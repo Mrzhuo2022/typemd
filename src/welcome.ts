@@ -63,4 +63,4 @@ flowchart LR
 按 \`F8\` 聚焦当前段落，按 \`F9\` 让光标停留在屏幕中间。完成后，可以从「文件」菜单导出 PDF 或 HTML。
 
 更多语法示例见 [Markdown 指南](https://www.markdownguide.org/)。
-`.replaceAll('Ctrl', navigator.platform.includes('Mac') ? '⌘' : 'Ctrl')
+`

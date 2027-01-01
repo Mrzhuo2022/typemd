@@ -55,14 +55,10 @@ test('new windows share saved bindings, switch by keyboard and retain unsaved wo
   await action('window')
   const second = await next
   await second.waitForSelector('.cm-content')
-  await second.keyboard.press(
-    process.platform === 'darwin' ? 'Meta+Shift+j' : 'Control+Shift+j',
-  )
+  await second.keyboard.press('Control+Shift+j')
   await second.waitForSelector('dialog[open] .counterTable', { timeout: 4000 })
   await second.keyboard.press('Escape')
-  if (process.platform === 'darwin')
-    await second.keyboard.press('Meta+Backquote')
-  else await second.keyboard.press('Control+Tab')
+  await second.keyboard.press('Control+Tab')
   await win.waitForFunction(() => document.hasFocus(), null, { timeout: 3500 })
   assert.match(await win.locator('.cm-content').innerText(), /尚未保存/)
   assert.deepEqual(err, [])

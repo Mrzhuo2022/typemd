@@ -31,7 +31,6 @@ const themeDir = () => path.join(app.getPath('userData'), 'themes')
 const workspace = require('./workspace.cjs')
 const placement = require('./window-state.cjs')
 const logs = require('./logs.cjs')
-const mac = process.platform === 'darwin'
 const renderPref = path.join(app.getPath('userData'), 'render-mode.txt')
 const defaultMode = process.platform === 'win32' ? '省内存' : '硬件加速'
 let renderMode = defaultMode
@@ -837,9 +836,7 @@ app.on('open-file', (e, file) => {
   if (app.isReady()) windowFor(file)
   else pending.push(file)
 })
-app.on('window-all-closed', () => {
-  if (!mac) app.quit()
-})
+app.on('window-all-closed', () => app.quit())
 if (!app.requestSingleInstanceLock()) app.quit()
 else {
   app.on('second-instance', (_, argv) => {
@@ -919,15 +916,7 @@ else {
     session.defaultSession.setPermissionRequestHandler((_, permission, cb) =>
       cb(false),
     )
-    Menu.setApplicationMenu(
-      mac
-        ? Menu.buildFromTemplate([
-            { role: 'appMenu' },
-            { role: 'editMenu' },
-            { role: 'windowMenu' },
-          ])
-        : null,
-    )
+    Menu.setApplicationMenu(null)
     const paths = [...new Set([...args(process.argv), ...pending])]
     paths.forEach((p) => windowFor(p))
     const lost = await fs.readdir(drafts()).catch(() => [])

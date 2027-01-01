@@ -1,4 +1,4 @@
-import { keymapFor, hot, chord } from './shortcuts'
+import { keymapFor, chord } from './shortcuts'
 import { useTheme } from './theme'
 import {
   createElement,
@@ -44,7 +44,7 @@ import {
   SpellCheck,
   type IconNode,
 } from 'lucide'
-import { $, ctx, emit, mac, node, basename, call, stored } from './shared'
+import { $, ctx, emit, node, basename, call, stored } from './shared'
 const icons = {
   menu: Menu,
   spellcheck: SpellCheck,
@@ -351,7 +351,6 @@ export function apply() {
         : 'light'
       : p.theme
   useTheme(p.theme)
-  body.classList.toggle('mac', mac)
   body.classList.toggle('seamless', p.seamless)
   body.classList.toggle('codeNumbers', p.codeNumbers)
   body.style.setProperty('--side', p.width + 'px')
@@ -398,7 +397,7 @@ function show(anchor: HTMLElement, entries: Item[]) {
     entry.append(
       check ? icon('yes', 14) : node('span'),
       node('span', '', label),
-      node('small', '', s ? hot(s) : key === 'recent' ? '›' : ''),
+      node('small', '', s || (key === 'recent' ? '›' : '')),
     )
     entry.onclick = () => {
       if (key === 'recent') {
@@ -551,7 +550,7 @@ export function setup() {
         return
       }
       if (document.querySelector('dialog[open]')) return
-      if (e.getModifierState('AltGraph') || (!mac && e.metaKey)) return
+      if (e.getModifierState('AltGraph') || e.metaKey) return
       const key = chord(e).toLowerCase()
       const cmd = shortcuts.get(key)
       if (

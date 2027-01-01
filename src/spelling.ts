@@ -1,4 +1,4 @@
-import { call, mac, modal, node, notice } from './shared'
+import { call, modal, node, notice } from './shared'
 export async function spelling() {
   const {
     languages,
@@ -16,7 +16,7 @@ export async function spelling() {
   for (const code of languages) {
     let label = code
     try {
-      label = mac ? '跟随系统' : names.of(code) || code
+      label = names.of(code) || code
     } catch {}
     select.add(new Option(label, code))
   }
@@ -27,9 +27,7 @@ export async function spelling() {
     node(
       'p',
       '',
-      mac
-        ? '使用 macOS 系统词典。右键点按带下划线的单词可查看建议。'
-        : '首次使用某种语言可能需要联网下载词典。右键单击标红的单词可查看建议或将它加入词典。',
+      '首次使用某种语言可能需要联网下载词典。右键单击标红的单词可查看建议或将它加入词典。',
     ),
   )
   if (words.length) {

@@ -44,8 +44,7 @@ async function launch(t, file, content, existing, options = {}) {
   // modules before startup timers or first paint run.
   if (options.beforeReady) await options.beforeReady(app)
   const win = await app.firstWindow()
-  // The hosted macOS runners start Electron and load KaTeX more slowly.
-  win.setDefaultTimeout(process.platform === 'darwin' ? 20000 : 5000)
+  win.setDefaultTimeout(5000)
   const err = []
   win.on('pageerror', (e) => err.push(e.message))
   win.on('console', (m) => {
@@ -56,37 +55,7 @@ async function launch(t, file, content, existing, options = {}) {
     () => document.getElementById('counts').textContent.length > 0,
   )
   const ms = Date.now() - start
-  // macOS equivalents of the Windows keystrokes the tests press. The ⌘⌃
-  // chords are spelled out because the generic rule below rewrites Control.
-  const macKeys = {
-    'Control+p': 'Meta+Shift+o',
-    'Control+t': 'Meta+Alt+t',
-    'Control+Shift+o': 'Meta+Alt+Shift+o',
-    'Control+Shift+k': 'Meta+Alt+c',
-    'Control+Shift+m': 'Meta+Alt+b',
-    'Control+Shift+1': 'Meta+Control+1',
-    'Control+Shift+2': 'Meta+Control+2',
-    'Control+Shift+3': 'Meta+Control+3',
-    'Control+End': 'Meta+ArrowDown',
-    'Control+Home': 'Meta+ArrowUp',
-    F3: 'Meta+g',
-    'Shift+F3': 'Meta+Shift+g',
-  }
-  const press = async (k) => {
-    let key = k
-    if (process.platform === 'darwin') {
-      const inEditor = () =>
-        win.evaluate(() => !!document.activeElement?.closest('.cm-content'))
-      // Inside the editor, Home and End only scroll on macOS: the caret
-      // moves with ⌘ and the arrows there. Other widgets take the raw keys.
-      if (/^(Shift\+)?(Home|End)$/.test(k) && (await inEditor()))
-        key = k
-          .replace(/Home$/, 'Meta+ArrowLeft')
-          .replace(/End$/, 'Meta+ArrowRight')
-      else key = macKeys[k] ?? k.replace('Control+', 'Meta+')
-    }
-    return win.keyboard.press(key)
-  }
+  const press = (k) => win.keyboard.press(k)
   const action = (name, data) =>
     win.evaluate(
       ([name, data]) =>
@@ -104,8 +73,7 @@ async function launch(t, file, content, existing, options = {}) {
     )
   const read = (target) => fs.readFile(path.join(root, target), 'utf8')
   const until = async (target, part) => {
-    // PDF export on the hosted macOS runners can take longer than the rest.
-    const end = Date.now() + (process.platform === 'darwin' ? 30000 : 12000)
+    const end = Date.now() + 12000
     while (Date.now() < end) {
       if ((await read(target).catch(() => '')).includes(part)) return
       await win.waitForTimeout(100)

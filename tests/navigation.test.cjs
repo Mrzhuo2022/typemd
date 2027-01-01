@@ -46,7 +46,7 @@ test('heading anchors drop punctuation like Typora and GitHub, in links and expo
   // A link written elsewhere with such an anchor lands on its heading.
   await win
     .locator('[data-href="#hello-world-乙"]')
-    .click({ modifiers: [process.platform === 'darwin' ? 'Meta' : 'Control'] })
+    .click({ modifiers: ['Control'] })
   await press('End')
   await win.keyboard.insertText('X')
   await press('Control+s')
@@ -63,9 +63,7 @@ test('modified mouse click follows a rendered relative link to the intended para
     require('node:path').join(root, '文章.md'),
     '# 开头\n\n~~~sh\n# 结束\n~~~\n\n结束\n----\n\n## 结束\n\n尾声',
   )
-  await win
-    .locator('[data-href]')
-    .click({ modifiers: [process.platform === 'darwin' ? 'Meta' : 'Control'] })
+  await win.locator('[data-href]').click({ modifiers: ['Control'] })
   await win.waitForSelector('.h2:text("结束")')
   await saveTo('输出.html')
   await action('html')
