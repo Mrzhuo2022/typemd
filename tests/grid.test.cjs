@@ -56,6 +56,10 @@ test('drag row and column by their handles while preserving column alignment', a
   )
   await th.first().hover()
   await th.first().locator('.moveCol').dragTo(th.last())
+  // The drop rewrites the table a moment later; save only after it did.
+  await win.waitForFunction(
+    () => document.querySelector('th')?.textContent === '数量',
+  )
   await press('Control+s')
   await until('清单.md', '| 数量 | 项目 |')
   assert.ok(
