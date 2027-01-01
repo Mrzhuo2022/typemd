@@ -83,11 +83,14 @@ jobs:
           pattern: TypeMD-*
           merge-multiple: true
       # The artifacts keep the version folder; the release lists files at its
-      # root, so flatten them before checksums and upload.
+      # root, so flatten them before checksums and upload. GitHub turns spaces
+      # in release asset names into dots, so do the same before checksumming.
       - name: Flatten
         run: |
           cd assets
           for dir in */; do mv "$dir"* . && rmdir "$dir"; done
+          shopt -s nullglob
+          for file in *" "*; do mv "$file" "${file// /.}"; done
       - name: Checksums
         run: (cd assets && sha256sum * > SHA256SUMS.txt)
       - name: Upload to the release
