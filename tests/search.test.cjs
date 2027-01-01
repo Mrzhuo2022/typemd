@@ -113,6 +113,10 @@ test('folder case, regex and whole word options select exact normalized CRLF off
   await win.waitForFunction(() =>
     document.querySelector('#title').textContent.includes('另页.md'),
   )
+  // The match is selected after the file finishes opening.
+  await win.waitForFunction(
+    () => window.getSelection()?.toString() === 'cat-333',
+  )
   await win.keyboard.insertText('已替换')
   await press('Control+s')
   await until('另页.md', '已替换')
