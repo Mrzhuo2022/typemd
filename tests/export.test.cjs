@@ -30,8 +30,10 @@ const pageOf = (found, n) =>
       body.includes('/StructParents ' + n + '\n'),
   )?.[0]
 const first = (body) => Number(/\/First (\d+) 0 R/.exec(body)[1])
+// Chromium aims its own bookmarks at a point on the page; the ones the export
+// adds fit the page.
 const dest = (found, n) =>
-  new RegExp('/Dest \\[' + pageOf(found, n) + ' 0 R /Fit\\]')
+  new RegExp('/Dest \\[' + pageOf(found, n) + ' 0 R /(?:Fit|XYZ)')
 // What a tagged PDF carries, one line per object worth reading. A heading the
 // outline builder never reaches can sit in an element without /Type, behind an
 // indirect /K array or in an object stream, so nothing here assumes the walk.
@@ -220,7 +222,8 @@ test('manual page breaks, landscape paper, PDF bookmarks and isolated output win
   assert.match(raw, /\/MediaBox\s*\[0 0 792 612\]/)
   assert.equal(raw.match(/\/Type\s*\/Page\b/g)?.length, 2)
   assert.ok(raw.includes('/Outlines'))
-  // macOS prints a tagged PDF without an outline; the export adds its own.
+  // The bookmarks are Chromium's own whenever it could embed the text, and the
+  // export's when it could not.
   if (process.platform === 'darwin') {
     const found = objects(raw)
     const h1 = byTitle(found, '甲页'),

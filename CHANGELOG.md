@@ -10,8 +10,7 @@
 
 ### 修复
 
-- macOS 导出的 PDF 现在包含中文：Skia 无法嵌入 PingFang SC，导出文档改用 Heiti SC，Windows 与 Linux 的字体不变。
-- macOS 导出的 PDF 现在包含标题书签：Chromium 在 macOS 上只生成带标签的结构树而不写书签，缺少时由结构树补写。
+- macOS 导出的 PDF 现在包含中文和标题书签：Skia 无法嵌入 PingFang SC，中文整段被丢弃，导出文档改用 Heiti SC（Windows 与 Linux 的字体不变）；文字恢复后 Chromium 会自己写出书签，缺少时仍由结构树补写。
 
 ## 0.10.0 - 2026-12-30
 
