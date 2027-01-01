@@ -336,6 +336,8 @@ export const settings = Object.assign(
     articleWidth: 800,
     lineHeight: 1.85,
     restore: false,
+    autoUpdate: true,
+    keepEncoding: false,
   },
   stored<any>('prefs', {}),
 )

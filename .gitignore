@@ -13,3 +13,6 @@ release/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Trae 的 HTML 分享打包产物
+.trae-html-share-packages/

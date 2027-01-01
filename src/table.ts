@@ -112,6 +112,12 @@ export function startTable(view: EditorView, from: number, header: string) {
   })
   return true
 }
+// Keep the selection anchor per editor and table across widget rebuilds
+// (committing a cell edit re-renders the table DOM).
+const rectAnchors = new WeakMap<
+  EditorView,
+  { from: number; r: number; c: number }
+>()
 export function tableGrid(raw: string, view: EditorView, from: number) {
   function cellAt(index: number) {
     const dom = view.domAtPos(from)
@@ -128,7 +134,71 @@ export function tableGrid(raw: string, view: EditorView, from: number) {
 
   const grid = node('div', 'tableGrid'),
     table = node('table')
+  grid.tabIndex = -1
+  // Rectangular multi-selection (Shift+click / Shift+arrows), rows 0 = header.
+  const savedAnchor = () => {
+    const a = rectAnchors.get(view)
+    return a && a.from === from ? { r: a.r, c: a.c } : null
+  }
+  const rememberAnchor = (p: { r: number; c: number } | null) => {
+    if (p) rectAnchors.set(view, { from, r: p.r, c: p.c })
+    else rectAnchors.delete(view)
+  }
+  let rectEnd: { r: number; c: number } | null = null,
+    rectBounds: { r1: number; c1: number; r2: number; c2: number } | null = null
+  function paintRect() {
+    for (const el of table.querySelectorAll('.rectSelected'))
+      el.classList.remove('rectSelected')
+    grid.classList.toggle('rectActive', !!rectBounds)
+    if (!rectBounds) return
+    const { r1, c1, r2, c2 } = rectBounds
+    const trs = table.querySelectorAll('tr')
+    for (let r = r1; r <= r2; r++) {
+      const tds = trs[r]?.querySelectorAll('th,td')
+      if (!tds) continue
+      for (let c = c1; c <= c2 && c < tds.length; c++)
+        tds[c].classList.add('rectSelected')
+    }
+  }
+  function clearRect(focusEditor = false) {
+    rectEnd = rectBounds = null
+    rememberAnchor(null)
+    paintRect()
+    if (focusEditor) view.focus()
+  }
+  function setRect(a: { r: number; c: number }, b: { r: number; c: number }) {
+    rememberAnchor(a)
+    rectEnd = b
+    rectBounds = {
+      r1: Math.max(0, Math.min(a.r, b.r)),
+      c1: Math.max(0, Math.min(a.c, b.c)),
+      r2: Math.min(allRows.length - 1, Math.max(a.r, b.r)),
+      c2: Math.min(colCount - 1, Math.max(a.c, b.c)),
+    }
+    paintRect()
+    grid.focus()
+  }
+  function clearRectCells() {
+    if (!rectBounds) return
+    if (view.state.sliceDoc(from, from + raw.length) !== raw) return
+    const next = allRows.map((r) => r.slice())
+    for (let r = Math.max(1, rectBounds.r1); r <= rectBounds.r2; r++) {
+      for (let c = rectBounds.c1; c <= rectBounds.c2 && c < colCount; c++) {
+        while (next[r].length <= c) next[r].push('')
+        next[r][c] = ''
+      }
+    }
+    const insert = serialize(next, align)
+    view.dispatch({
+      changes: { from, to: from + raw.length, insert },
+      userEvent: 'input.table',
+      annotations: isolateHistory.of('full'),
+    })
+    view.focus()
+  }
   const [header, align, ...body] = parse(raw)
+  const colCount = header.length,
+    allRows = [header, ...body]
   const handles = controls(
     grid,
     [header, ...body],
@@ -172,6 +242,24 @@ export function tableGrid(raw: string, view: EditorView, from: number) {
       cell.onmousedown = (e) => {
         e.preventDefault()
         if (e.button !== 0) return
+        if (e.shiftKey) {
+          const previous = document.querySelector<HTMLInputElement>('.cellEdit')
+          if (previous) {
+            previous.blur()
+            if (!grid.isConnected) {
+              cellAt(i * header.length + j)?.dispatchEvent(
+                new MouseEvent('mousedown', { shiftKey: true }),
+              )
+              return
+            }
+          }
+          const anchor = savedAnchor() || { r: i, c: j }
+          setRect(anchor, { r: i, c: j })
+          return
+        }
+        rememberAnchor({ r: i, c: j })
+        rectEnd = rectBounds = null
+        paintRect()
         const previous = document.querySelector<HTMLInputElement>('.cellEdit')
         if (previous) {
           // Committing replaces the widget, so forward the click to its new cell.
@@ -429,7 +517,54 @@ export function tableGrid(raw: string, view: EditorView, from: number) {
     edit(0, 0)
   }
   grid.append(table, settings)
-  grid.title = '点击编辑单元格，Alt + 单击调整行列'
+  grid.title = '点击编辑单元格，Shift + 单击选择矩形区域，Alt + 单击调整行列'
+  grid.onkeydown = (e) => {
+    if (!rectBounds || e.isComposing) return
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      e.stopPropagation()
+      clearRect(true)
+      return
+    }
+    if (e.key === 'Backspace' || e.key === 'Delete') {
+      e.preventDefault()
+      e.stopPropagation()
+      clearRectCells()
+      return
+    }
+    const delta = {
+      ArrowUp: [-1, 0],
+      ArrowDown: [1, 0],
+      ArrowLeft: [0, -1],
+      ArrowRight: [0, 1],
+    }[e.key]
+    if (!delta) return
+    e.preventDefault()
+    e.stopPropagation()
+    const anchor = savedAnchor() || { r: 0, c: 0 }
+    const cur = rectEnd || anchor
+    const next = {
+      r: Math.max(0, Math.min(allRows.length - 1, cur.r + delta[0])),
+      c: Math.max(0, Math.min(colCount - 1, cur.c + delta[1])),
+    }
+    if (e.shiftKey) setRect(anchor, next)
+    else setRect(next, next)
+  }
+  grid.oncopy = (e) => {
+    if (!rectBounds || !e.clipboardData) return
+    const { r1, c1, r2, c2 } = rectBounds
+    const lines: string[] = []
+    for (let r = r1; r <= r2; r++)
+      lines.push(
+        Array.from(
+          { length: c2 - c1 + 1 },
+          (_, k) => allRows[r][c1 + k] || '',
+        ).join('\t'),
+      )
+    e.clipboardData.setData('text/plain', lines.join('\n'))
+    e.preventDefault()
+    e.stopPropagation()
+  }
   return grid
 }
 export function editTable(

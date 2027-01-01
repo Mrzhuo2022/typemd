@@ -1,0 +1,50 @@
+{
+  "date": "2027-01-01",
+  "platform": "win32 x64",
+  "node": "24.23.0",
+  "files": 10000,
+  "expectedHits": 4000,
+  "rounds": 3,
+  "median": {
+    "firstPageMs": 161.1,
+    "firstPageRssDeltaMiB": 3.8,
+    "fullSinglePassMs": 2272.8,
+    "pagedAllMs": 3646.7,
+    "peakRssDeltaMiB": 30.6
+  },
+  "results": [
+    {
+      "firstPageHits": 200,
+      "firstPageMs": 161.7,
+      "firstPageRssDeltaMiB": 19.4,
+      "allHits": 4000,
+      "fullSinglePassHits": 4000,
+      "fullSinglePassMs": 2430.8,
+      "pages": 20,
+      "pagedAllMs": 3667.4,
+      "peakRssDeltaMiB": 52.8
+    },
+    {
+      "firstPageHits": 200,
+      "firstPageMs": 150.7,
+      "firstPageRssDeltaMiB": 3.8,
+      "allHits": 4000,
+      "fullSinglePassHits": 4000,
+      "fullSinglePassMs": 2272.8,
+      "pages": 20,
+      "pagedAllMs": 3646.7,
+      "peakRssDeltaMiB": 30.6
+    },
+    {
+      "firstPageHits": 200,
+      "firstPageMs": 161.1,
+      "firstPageRssDeltaMiB": -0.8,
+      "allHits": 4000,
+      "fullSinglePassHits": 4000,
+      "fullSinglePassMs": 2217.5,
+      "pages": 20,
+      "pagedAllMs": 3383.1,
+      "peakRssDeltaMiB": 28.6
+    }
+  ]
+}

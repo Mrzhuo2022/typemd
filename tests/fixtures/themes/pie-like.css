@@ -1,0 +1,19 @@
+:root {
+  --heading-color: #c04851;
+  --quote-bg: #f7f3ee;
+  --bg-color: #fffdf9;
+}
+h2,
+h3 {
+  color: var(--heading-color);
+  margin-top: 1.4em;
+}
+li::marker {
+  color: #c04851;
+}
+a:link {
+  text-decoration: none;
+}
+h1::before {
+  content: 'FAKE';
+}

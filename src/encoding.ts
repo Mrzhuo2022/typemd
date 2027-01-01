@@ -2,7 +2,11 @@ import { modal, node } from './shared'
 export type Sample = { name: string; sample: string }
 // Ask which encoding a file uses. Each choice shows text decoded with it, so
 // the reader confirms with their own eyes instead of trusting a guess.
-export function chooseEncoding(samples: Sample[], current = '') {
+export function chooseEncoding(
+  samples: Sample[],
+  current = '',
+  keepEncoding = false,
+) {
   return new Promise<string | null>((resolve) => {
     const dialog = modal('选择文件编码')
     const list = node('div', 'encodingList')
@@ -10,7 +14,9 @@ export function chooseEncoding(samples: Sample[], current = '') {
       node(
         'p',
         'encodingHint',
-        '文件不是 UTF-8 编码。请选择能正确显示文字的一项，保存时将转换为 UTF-8。',
+        keepEncoding
+          ? '文件不是 UTF-8 编码。请选择能正确显示文字的一项，保存时保留该编码。'
+          : '文件不是 UTF-8 编码。请选择能正确显示文字的一项，保存时将转换为 UTF-8。',
       ),
       list,
     )

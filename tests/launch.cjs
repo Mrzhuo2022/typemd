@@ -2,7 +2,7 @@ const { _electron } = require('playwright-core')
 const fs = require('node:fs/promises'),
   os = require('node:os'),
   path = require('node:path')
-async function launch(t, file, content, existing) {
+async function launch(t, file, content, existing, options = {}) {
   const root =
     existing || (await fs.mkdtemp(path.join(os.tmpdir(), 'typemd-app-')))
   const doc = file && path.join(root, file)
@@ -14,9 +14,18 @@ async function launch(t, file, content, existing) {
         : {}),
       args: [
         '--user-data-dir=' + root,
+        ...(options.autoUpdate ? [] : ['--typemd-no-auto-update']),
         ...(process.env.TEST_EXECUTABLE ? [] : ['.']),
         ...(doc ? [doc] : []),
       ],
+      ...(options.updateDelay !== undefined
+        ? {
+            env: {
+              ...process.env,
+              TYPEMD_UPDATE_DELAY: String(options.updateDelay),
+            },
+          }
+        : {}),
       timeout: 20000,
     })
   t.after(async () => {
@@ -31,6 +40,9 @@ async function launch(t, file, content, existing) {
         })
         .catch(() => {})
   })
+  // Run before waiting for the renderer so tests can stub main-process
+  // modules before startup timers or first paint run.
+  if (options.beforeReady) await options.beforeReady(app)
   const win = await app.firstWindow()
   // The hosted macOS runners start Electron and load KaTeX more slowly.
   win.setDefaultTimeout(process.platform === 'darwin' ? 20000 : 5000)

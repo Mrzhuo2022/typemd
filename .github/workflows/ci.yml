@@ -57,3 +57,24 @@ jobs:
         run: xvfb-run -a npm test
       - if: runner.os != 'Linux'
         run: npm test
+
+  office-export:
+    name: LibreOffice opens exported DOCX
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      # Electron needs a display even to export a file. Ubuntu runners usually
+      # ship LibreOffice; install Writer if missing.
+      - name: Install xvfb and LibreOffice Writer if missing
+        run: |
+          sudo apt-get update
+          command -v xvfb-run || sudo apt-get install -y --no-install-recommends xvfb
+          command -v soffice || sudo apt-get install -y --no-install-recommends libreoffice-writer
+      - name: Convert TypeMD DOCX with LibreOffice and check PDF text
+        run: xvfb-run -a node scripts/verify-docx-office.cjs --require

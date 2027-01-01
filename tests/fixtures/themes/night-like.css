@@ -1,0 +1,17 @@
+:root {
+  --bg-color: #1e1e2e;
+  --text-color: #cdd6f4;
+  --primary-color: #89b4fa;
+}
+body,
+html {
+  background-color: var(--bg-color);
+  color: var(--text-color);
+}
+#write strong {
+  color: var(--primary-color);
+  font-weight: 700;
+}
+a:link {
+  color: #89dceb;
+}

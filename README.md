@@ -4,7 +4,7 @@
 [![版本](https://img.shields.io/github/v/release/Mrzhuo2022/typemd)](https://github.com/Mrzhuo2022/typemd/releases)
 [![许可证](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-TypeMD 是一款使用 Electron 和 CodeMirror 6 编写的本地 Markdown 桌面编辑器。文件以 UTF-8 纯文本保存在原位置，默认不联网，界面为中文。它以 Typora 的功能为参照，但属于独立实现，二者没有关联。
+TypeMD 是一款使用 Electron 和 CodeMirror 6 编写的本地 Markdown 桌面编辑器。文件以 UTF-8 纯文本保存在原位置，默认不加载网络内容，界面为中文。它以 Typora 的功能为参照，但属于独立实现，二者没有关联。
 
 ![TypeMD 主界面](docs/images/editor.png)
 
@@ -16,7 +16,7 @@ TypeMD 是一款使用 Electron 和 CodeMirror 6 编写的本地 Markdown 桌面
 - 图片单击放大、调整尺寸、批量整理到资源目录，支持 PicGo 上传。
 - 导出 PDF、HTML、Word 和长图，导入 Word 与 HTML；可选安装 Pandoc 后转换为更多格式，并支持自定义命令。
 - 文件保护：原子写入、磁盘冲突检测、崩溃后草稿恢复、本地版本历史和崩溃日志。
-- 非 UTF-8 文件可选择编码打开，保存时统一写为 UTF-8。
+- 非 UTF-8 文件可选择编码打开，保存时默认写为 UTF-8，也可选择保留原编码。
 - 文件树、大纲、快速打开、文件夹正文搜索和拼写检查。
 - 四套主题与跟随系统模式、专注和打字机模式、可自定义的快捷键、可导入 CSS 主题。
 - 支持 Windows 和 Linux，Windows 另有解压即用的便携版。
@@ -72,7 +72,7 @@ npm run dist:portable               # 生成 Windows 便携版压缩包，需要
 npm run notices                     # 重新生成第三方许可清单
 ```
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) 在每次推送和合并请求时运行类型、格式与第三方许可检查（Ubuntu），并在 Windows 与 Ubuntu 上运行桌面测试；[`.github/workflows/desktop.yml`](.github/workflows/desktop.yml) 在推送 `v*` 标签时构建两个平台的产物。
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) 在每次推送和合并请求时运行类型、格式与第三方许可检查（Ubuntu），在 Windows 与 Ubuntu 上运行桌面测试，并在 Ubuntu 上用 LibreOffice headless 打开导出的 DOCX 校验转换结果；[`.github/workflows/desktop.yml`](.github/workflows/desktop.yml) 在推送 `v*` 标签时构建两个平台的产物。
 
 ## 详细功能
 
@@ -105,6 +105,7 @@ npm run notices                     # 重新生成第三方许可清单
 - 在表格里按 Ctrl+E 全选单元格文字，Ctrl+L 选中一行。按 Ctrl+C 复制该行，可直接粘贴到电子表格。上下方向键切换行，光标在单元格文字边缘时可用左右键切换列。
 - 点击表格左上方的网格图标，再用「选择尺寸」选择最多 6 列、10 个数据行。更大的表格可以输入行列数。表格工具栏最右侧的按钮删除整张表，Ctrl+Z 可以撤销。
 - 表格左边缘与上边缘的拖动手柄可以移动数据行和列。在单元格粘贴带制表符的多列文本可展开为矩形区域。工具栏可调整对齐和行列数，右键可以复制行列或将表格复制为制表符分隔文本。
+- 先单击一个单元格，再 Shift+单击另一个单元格（或用 Shift+方向键扩展）可选择矩形区域。Ctrl+C 复制为制表符分隔文本，Delete 或 Backspace 清空选中数据格（表头不受影响），一次 Ctrl+Z 全部撤销；Esc 或单击其他单元格退出选择。Markdown 管道表格不支持合并单元格。
 
 [表头工具栏](docs/images/table.png) · [整行选择](docs/images/table-selection.png) · [尺寸选择网格](docs/images/table-size.png)
 
@@ -145,7 +146,7 @@ npm run notices                     # 重新生成第三方许可清单
 - 从「视图」选择「无缝窗口」，收起菜单和路径。用左上角的菜单按钮或 F10 展开命令。同一个菜单可以切回标准窗口。Ctrl+Shift+L 单独控制侧边栏。
 - 在「视图」菜单可将当前窗口置顶。另开的文档窗口各自控制。窗口的大小、位置、最大化和全屏状态会自动记住，下次启动时恢复。显示器断开导致位置不可见时回到默认大小。
 - 在「视图」菜单可放大、缩小或恢复实际大小，也可按住 Ctrl 滚动鼠标滚轮调整正文字号；松开后滚轮恢复文档滚动。
-- 在「主题」菜单可导入 CSS，支持常见颜色、字体和部分 `#write` 选择器。外部资源和页面布局规则会被过滤。偏好设置可让 HTML、PDF 和长图导出沿用当前主题。
+- 在「主题」菜单可导入 CSS，支持常见颜色、字体、`#write` 下的复合、后代与子代选择器（子代 `>` 在导出 CSS 中精确保留，编辑器内按平铺行结构近似为后代匹配）、安全伪类（`:hover`、`:nth-child`、`::marker` 导出、`::selection`）和任意 `--` 自定义属性；含 `var()` 的简写属性与 `@import` 前置的主题也可正常加载。属性值里只允许颜色、计算与渐变函数，外部资源、`url(...)`、`image-set(...)`、`position` 布局、`opacity` 与隐藏文档的规则会被过滤。偏好设置可让 HTML、PDF 和长图导出沿用当前主题。
 - Windows 默认使用省内存模式，Linux 默认使用硬件加速。前者减少 JavaScript 堆的空余空间，后者保留常规编译优化并限制新生代增长。可在「偏好设置 → 通用 → 渲染模式」切换，退出全部窗口并重新启动应用后生效。软件渲染会把部分负载转给 CPU，若高分辨率屏幕或图片密集文档滚动不流畅，可改用硬件加速。
 
 ![开启无缝窗口、专注模式和打字机模式](docs/images/writing.png)
@@ -212,8 +213,8 @@ TypeMD 以 Typora 的官方说明为参照逐项核对了编辑动作、代码�
 - 「偏好设置 → 保留本地历史」默认关闭。开启后保存前备份磁盘版本，每个文件最多保留 12 版。可在「文件 → 本地版本历史」预览和恢复。
 - 草稿和历史使用 Electron 用户数据目录中的 `drafts` 与 `versions` 子目录，存储为本地明文。关闭历史功能不会清除已有历史。最近文件路径和偏好保存在本地浏览器存储中。「帮助 → 关于 TypeMD」显示当前的数据目录；Windows 便携版以程序旁的 `data` 文件夹作为数据目录，设置、草稿、历史和日志都随程序文件夹移动，所在位置无法写入时自动改用系统目录。
 - 崩溃和错误记录保存在用户数据目录的 `logs` 子目录，按天分文件，只保留最近 10 天。启动时记录版本、系统和渲染模式；编辑进程异常退出、子进程崩溃、主进程未捕获的异常和编辑器脚本的错误会连同堆栈写入，连续相同的错误只记一次。日志不包含文档内容，只记录当时打开的文件路径。崩溃提示框可以直接打开日志文件夹，「帮助 → 打开日志文件夹」也能到达。
-- 编辑器保留 UTF-8 BOM 和常见 LF、CRLF 换行方式。混合换行会统一。非 UTF-8 文件不会自动猜测编码：打开时列出 GBK、Big5、Shift_JIS、EUC-KR、Windows-1252、Windows-1251 和 UTF-16 的解码样例，由你选择显示正确的一项；带字节序标记的 UTF-16 直接打开。保存时统一写为 UTF-8，状态栏会标出当前编码，点击可重新选择。文件夹正文搜索包含当前已打开文件的未保存修改，其他文件使用磁盘版本。显示结果后文件版本变化会阻止按旧位置选中文字。搜索会跳过隐藏路径、符号链接、node_modules 与大于 16 MiB 的文件，最多返回 200 处匹配。
-- TypeMD 默认不联网：远程图片不加载，`<iframe>` 与网络音视频需要你明确开启，拼写检查词典下载和 PicGo 上传也都是在你操作时才发生。「帮助 → 检查更新」只在你点击时向 GitHub 查询最新发行版本，发现新版本后可打开下载页，不会自动下载或安装。文档中的 HTML 经 DOMPurify 净化后才进入编辑器，页面内容安全策略由主进程下发。安全问题请按[安全策略](SECURITY.md)私下报告。
+- 编辑器保留 UTF-8 BOM 和常见 LF、CRLF 换行方式。混合换行会统一。非 UTF-8 文件不会自动猜测编码：打开时列出 GBK、Big5、Shift_JIS、EUC-KR、Windows-1252、Windows-1251 和 UTF-16 的解码样例，由你选择显示正确的一项；带字节序标记的 UTF-16 直接打开。保存时默认写为 UTF-8；开启「偏好设置 → 通用 → 非 UTF-8 文件按原编码保存」后保留原编码与 UTF-16 字节序标记，遇到原编码无法表示的字符会拒绝保存且不改动文件。状态栏会标出当前编码，点击可重新选择。文件夹正文搜索包含当前已打开文件的未保存修改，其他文件使用磁盘版本。显示结果后文件版本变化会阻止按旧位置选中文字。搜索会跳过隐藏路径、符号链接、`node_modules` 与大于 16 MiB 的文件，默认先返回 200 处匹配，超过时可点击「加载更多结果」继续获取；搜索接近时间上限时保留已找到的部分结果，并可从读到的位置继续加载。磁盘上的非 UTF-8 文件在能以候选编码严格解码时也参与搜索，编码猜测按常见字符与常见字母对打分；点击结果时仍弹出编码选择并预选搜索所用的编码，确认后定位到匹配处，换选其他编码则只打开、不按旧偏移选中。
+- TypeMD 默认不加载网络内容：远程图片不加载，`<iframe>` 与网络音视频需要你明确开启，拼写检查词典下载和 PicGo 上传也都是在你操作时才发生。启动后会在后台向 GitHub 查询一次最新发行版本，发现新版本时提示并可打开下载页，可在「偏好设置 → 通用」关闭「启动时检查更新」；「帮助 → 检查更新」可随时手动查询。两种方式都不会自动下载或安装。文档中的 HTML 经 DOMPurify 净化后才进入编辑器，页面内容安全策略由主进程下发。安全问题请按[安全策略](SECURITY.md)私下报告。
 
 ## 参与贡献
 
@@ -225,4 +226,4 @@ TypeMD 以 [MIT 许可证](LICENSE)发布。随安装包分发的第三方组件
 
 ## English
 
-TypeMD is a local-first Markdown desktop editor built with Electron and CodeMirror 6. Files stay as plain UTF-8 text where they are, nothing is uploaded, and the UI is in Chinese. It offers live rendering with tables, KaTeX math with numbering, Mermaid diagrams, fenced-code tools, GitHub-style alerts, raw HTML and local audio/video, image management, export to PDF, HTML, Word and long images, import from Word and HTML, optional Pandoc conversion with custom commands, crash-safe file writing, crash logs, and Windows and Linux builds, plus a portable Windows zip that keeps its data beside the program. Updates are never fetched on their own: a menu item asks GitHub for the latest release only when you click it. Its feature set is modelled on Typora, but it is an independent implementation with no affiliation. See [CONTRIBUTING.md](CONTRIBUTING.md) for development and testing, and [docs/typora-comparison.md](docs/typora-comparison.md) for the feature comparison. Released under the MIT license.
+TypeMD is a local-first Markdown desktop editor built with Electron and CodeMirror 6. Files stay as plain UTF-8 text where they are, nothing is uploaded, and the UI is in Chinese. It offers live rendering with tables, KaTeX math with numbering, Mermaid diagrams, fenced-code tools, GitHub-style alerts, raw HTML and local audio/video, image management, export to PDF, HTML, Word and long images, import from Word and HTML, optional Pandoc conversion with custom commands, crash-safe file writing, crash logs, and Windows and Linux builds, plus a portable Windows zip that keeps its data beside the program. A startup check asks GitHub for the latest release and can be turned off in Preferences; the Help menu can also check on demand. Updates are never downloaded or installed automatically. Its feature set is modelled on Typora, but it is an independent implementation with no affiliation. See [CONTRIBUTING.md](CONTRIBUTING.md) for development and testing, and [docs/typora-comparison.md](docs/typora-comparison.md) for the feature comparison. Released under the MIT license.

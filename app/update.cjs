@@ -18,7 +18,8 @@ function newer(current, latest) {
   return false
 }
 
-// Only the menu item calls this: nothing here runs at start or on a timer.
+// The menu item and the startup check both call this. Nothing is downloaded
+// or installed here; the caller only offers to open the release page.
 async function check(fetch = net.fetch, current = app.getVersion()) {
   const response = await fetch(endpoint, {
     headers: {

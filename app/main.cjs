@@ -47,6 +47,13 @@ let remoteEmbeds = false
 try {
   remoteEmbeds = require('node:fs').readFileSync(remotePref, 'utf8') === '允许'
 } catch {}
+// The startup update check asks GitHub once per session. The choice lives
+// beside the other preferences the main process reads before windows open.
+const updatePref = path.join(app.getPath('userData'), 'auto-update.txt')
+let autoUpdate = true
+try {
+  autoUpdate = require('node:fs').readFileSync(updatePref, 'utf8') !== '关闭'
+} catch {}
 // A header can follow the remote-embed choice; a <meta> policy is fixed for
 // the life of the page. Keep this in step with the assets the editor loads.
 const csp = () =>
@@ -273,6 +280,58 @@ async function ask(win, message, buttons, detail = '') {
     })
   ).response
 }
+let updateTimer,
+  updatePrompted = false,
+  updateCheckedManually = false,
+  updateChecked = false
+// The startup check asks GitHub once per session, whatever it finds: a
+// window opened later does not ask again. A failed check stays quiet; only a
+// newer release opens a dialog.
+function scheduleUpdate(win) {
+  if (
+    !autoUpdate ||
+    updateTimer ||
+    updatePrompted ||
+    updateChecked ||
+    updateCheckedManually ||
+    process.argv.includes('--typemd-no-auto-update')
+  )
+    return
+  const delay = Number(process.env.TYPEMD_UPDATE_DELAY)
+  updateTimer = setTimeout(
+    async () => {
+      updateTimer = undefined
+      updateChecked = true
+      if (!autoUpdate || updatePrompted || updateCheckedManually) return
+      let result
+      try {
+        result = await updater.check()
+      } catch {
+        return
+      }
+      const target = win.isDestroyed()
+        ? [...states.keys()].find((w) => !w.isDestroyed())
+        : win
+      if (
+        !autoUpdate ||
+        !result.newer ||
+        !target ||
+        updatePrompted ||
+        updateCheckedManually
+      )
+        return
+      updatePrompted = true
+      const choice = await ask(
+        target,
+        '发现新版本 ' + result.latest,
+        ['下载', '取消'],
+        '当前版本 ' + result.current + '。下载页将在浏览器中打开。',
+      )
+      if (choice === 0) shell.openExternal(result.url)
+    },
+    Number.isFinite(delay) && delay >= 0 ? delay : 3000,
+  )
+}
 async function fileOrFolder(file, encoding = '') {
   if ((await fs.stat(file)).isDirectory()) return { folder: file }
   const doc = await files.read(file, true, encoding)
@@ -305,14 +364,17 @@ ipcMain.handle('command', async (event, cmd, d) => {
           await fs.rm(state.draft, { force: true }).catch(() => {})
           draft = undefined
         }
-      return {
+      const info = {
         dataDir: home.dir,
         portable: home.portable,
         renderMode,
         remoteEmbeds,
+        autoUpdate,
         spelling: spelling.current(),
         ...(draft ? { draft } : { file: state.file }),
       }
+      scheduleUpdate(win)
+      return info
     }
     case 'spellingInfo':
       return spelling.info()
@@ -347,7 +409,21 @@ ipcMain.handle('command', async (event, cmd, d) => {
       await fs.mkdir(logs.dir(), { recursive: true })
       return shell.openPath(logs.dir())
     case 'update':
+      updateCheckedManually = true
+      if (updateTimer) {
+        clearTimeout(updateTimer)
+        updateTimer = undefined
+      }
       return updater.check()
+    case 'autoUpdate':
+      await files.atomic(updatePref, d ? '开启' : '关闭')
+      autoUpdate = !!d
+      if (!autoUpdate && updateTimer) {
+        clearTimeout(updateTimer)
+        updateTimer = undefined
+      }
+      if (autoUpdate) scheduleUpdate(win)
+      return
     case 'remoteEmbeds':
       await files.atomic(remotePref, d ? '允许' : '')
       remoteEmbeds = !!d

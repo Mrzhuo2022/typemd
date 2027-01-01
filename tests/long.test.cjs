@@ -74,3 +74,57 @@ test('long document reuses only visible syntax across jumps, edits and undo', as
   assert.ok((await read('连续输入.md')) === text)
   assert.deepEqual(err, [])
 })
+
+// Even when a large table or nested block crosses the parse window and falls
+// back to plain-looking lines on screen, the underlying text must stay exact.
+test('cross-window tables and nested quotes keep exact source and saved bytes', async (t) => {
+  const filler = (n) =>
+    Array.from(
+      { length: n },
+      (_, i) => '填充段落 ' + i + ' 用于撑开文档的解析范围。',
+    ).join('\n\n')
+  const rows = Array.from(
+    { length: 400 },
+    (_, i) => `| 行 ${i} | **加粗值 ${i}** | 说明文字 ${i} |`,
+  ).join('\n')
+  const table = '| 列甲 | 列乙 | 列丙 |\n| --- | --- | --- |\n' + rows
+  const quoteLines = [
+    '> 引用起始行 **重点起始**',
+    ...Array.from(
+      { length: 150 },
+      (_, i) => `引用续行 ${i} **重点 ${i}** 额外文字填充行宽`,
+    ),
+  ].join('\n')
+  const text =
+    filler(6000) +
+    '\n\n' +
+    table +
+    '\n\n' +
+    filler(1500) +
+    '\n\n' +
+    quoteLines +
+    '\n\n' +
+    filler(6000)
+  assert.ok(text.length > 250000)
+  const { action, win, press, read, until, err } = await launch(
+    t,
+    '跨窗口保存.md',
+    text,
+  )
+  // Edit bottom-up from exact line-end offsets so earlier offsets stay valid.
+  const rowLine = '| 行 210 | **加粗值 210** | 说明文字 210 |'
+  const rowEnd = text.indexOf(rowLine) + rowLine.length
+  const quoteLine = '引用续行 100 **重点 100** 额外文字填充行宽'
+  const quoteEnd = text.indexOf(quoteLine) + quoteLine.length
+  await action('jump', quoteEnd)
+  await win.keyboard.insertText('补记')
+  await action('jump', rowEnd)
+  await win.keyboard.insertText('修订')
+  await press('Control+s')
+  await until('跨窗口保存.md', '补记')
+  const expected = text
+    .replace(rowLine, rowLine + '修订')
+    .replace(quoteLine, quoteLine + '补记')
+  assert.equal(await read('跨窗口保存.md'), expected)
+  assert.deepEqual(err, [])
+})

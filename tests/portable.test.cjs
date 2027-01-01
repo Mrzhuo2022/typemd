@@ -91,7 +91,7 @@ test(
       data = path.join(folder, 'data')
     const app = await _electron.launch({
       executablePath: path.join(folder, 'TypeMD.exe'),
-      args: [],
+      args: ['--typemd-no-auto-update'],
       timeout: 30000,
     })
     t.after(() => app.evaluate(({ app }) => app.exit(0)).catch(() => {}))

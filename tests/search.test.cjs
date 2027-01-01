@@ -2,7 +2,8 @@ const test = require('node:test'),
   assert = require('node:assert/strict')
 const { launch } = require('./launch.cjs')
 const fs = require('node:fs/promises'),
-  path = require('node:path')
+  path = require('node:path'),
+  os = require('node:os')
 const { execute } = require('../app/matcher.cjs')
 test('matches account for Unicode offsets, zero-width patterns, group references and literal symbols', () => {
   const run = (source, query, options = {}, replacement = '') =>
@@ -172,4 +173,112 @@ test('F3 and Shift+F3 reopen search at the adjacent occurrence', async (t) => {
   await press('Shift+F3')
   await wait(1)
   assert.deepEqual(err, [])
+})
+
+test('folder search paginates beyond 200 hits without duplicates or gaps', async (t) => {
+  const { search } = require('../app/library.cjs')
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'typemd-page-unit-'))
+  t.after(() => fs.rm(dir, { recursive: true, force: true }))
+  for (let f = 0; f < 4; f++) {
+    const lines = Array.from(
+      { length: 120 },
+      (_, i) => `第${i}行 针脚 ${f}-${i}`,
+    )
+    await fs.writeFile(path.join(dir, `f${f}.md`), lines.join('\n'))
+  }
+  const all = []
+  let cursor = null
+  for (let guard = 0; guard < 10; guard++) {
+    const page = await search(dir, '针脚', new AbortController().signal, {
+      cursor,
+    })
+    all.push(...page.hits)
+    cursor = page.nextCursor || null
+    if (!page.more || !cursor || !page.hits.length) break
+  }
+  assert.equal(all.length, 480)
+  assert.equal(new Set(all.map((h) => h.file + ':' + h.pos)).size, 480)
+  // Custom page size returns everything in one call.
+  const big = await search(dir, '针脚', new AbortController().signal, {
+    limit: 600,
+  })
+  assert.equal(big.hits.length, 480)
+  assert.equal(big.more, undefined)
+})
+
+test('folder search dialog loads more results past the first page', async (t) => {
+  const { win, press, root, err } = await launch(t, '入口.md', '无匹配内容')
+  await fs.mkdir(path.join(root, '子目录'))
+  for (let i = 0; i < 230; i++) {
+    const dir = i < 50 ? path.join(root, '子目录') : root
+    await fs.writeFile(
+      path.join(dir, `页${String(i).padStart(3, '0')}.md`),
+      `# 标题 ${i}\n\n第 ${i} 段含有目标关键词。\n`,
+    )
+  }
+  await press('Control+Shift+f')
+  await win.locator('dialog input').fill('目标关键词')
+  await win.waitForFunction(
+    () => document.querySelectorAll('.results button').length === 200,
+  )
+  const more = win.locator('.moreResults')
+  await more.waitFor({ state: 'visible' })
+  await win.locator('dialog input').focus()
+  await press('ArrowDown')
+  assert.equal(await win.locator('.moreResults').textContent(), '加载更多结果')
+  await more.click()
+  await win.waitForFunction(
+    () => document.querySelectorAll('.results button').length === 230,
+  )
+  await win.waitForFunction(() => {
+    const b = document.querySelector('.moreResults')
+    return b && b.hidden
+  })
+  assert.match(await win.locator('dialog .empty').textContent(), /^230 处匹配/)
+  assert.deepEqual(err, [])
+})
+
+test('a page cut by the time budget resumes after the last finished file', async (t) => {
+  const { search } = require('../app/library.cjs')
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'typemd-partial-unit-'))
+  t.after(() => fs.rm(dir, { recursive: true, force: true }))
+  // Every tenth file holds a hit; the rest are read for nothing.
+  const names = Array.from(
+    { length: 60 },
+    (_, i) => 'f' + String(i).padStart(2, '0'),
+  )
+  const hit = (name) => name.endsWith('0')
+  for (const name of names)
+    await fs.writeFile(
+      path.join(dir, name + '.md'),
+      hit(name) ? '针脚 here\nmore text' : 'nothing\nto see',
+    )
+  const signal = new AbortController().signal
+  const expected = names.filter(hit)
+  // The budget is checked every 32 entries; a clock that jumps makes the
+  // first check expire it.
+  const realNow = Date.now
+  let now = realNow()
+  Date.now = () => (now += 1000)
+  t.after(() => (Date.now = realNow))
+  const first = await search(dir, '针脚', signal, { budgetMs: 500 })
+  Date.now = realNow
+  assert.equal(first.partial, true)
+  assert.equal(first.more, true)
+  assert.ok(first.hits.length && first.hits.length < expected.length)
+  // The cursor names a file that was read to the end, hit or not, and asks
+  // to skip it whole.
+  const cursor = first.nextCursor
+  assert.equal(cursor.pos, -1)
+  assert.ok(names.includes(path.basename(cursor.file, '.md')))
+  const seen = first.hits.map((h) => path.basename(h.file))
+  const rest = await search(dir, '针脚', signal, { cursor })
+  assert.equal(rest.partial, undefined)
+  seen.push(...rest.hits.map((h) => path.basename(h.file)))
+  assert.deepEqual(seen.sort(), expected.map((n) => n + '.md').sort())
+  // A cursor file is not read again, whatever it holds.
+  const skip = await search(dir, '针脚', signal, {
+    cursor: { file: path.join(dir, 'f00.md'), pos: -1 },
+  })
+  assert.ok(!skip.hits.some((h) => h.file.endsWith('f00.md')))
 })

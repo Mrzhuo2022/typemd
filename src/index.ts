@@ -114,21 +114,27 @@ function title() {
   $('#path').textContent = doc.file
   $('#encoding').textContent = doc.encoding
   $('#encoding').title =
-    doc.encoding === 'UTF-8' ? '文件编码' : '文件编码，保存时将转换为 UTF-8'
+    doc.encoding === 'UTF-8'
+      ? '文件编码'
+      : prefs.keepEncoding
+        ? '文件编码，保存时保持 ' + doc.encoding
+        : '文件编码，保存时将转换为 UTF-8'
   $('#eol').textContent = doc.eol
   call('title', { title: text, file: doc.file })
   call('dirty', dirty)
 }
 // Open a file. When its bytes are not UTF-8, let the reader pick the encoding
-// from samples rather than guessing. Nothing opens if they cancel.
+// from samples rather than guessing; `guess` only picks the row that starts
+// selected. Nothing opens if they cancel.
 async function read(
   file: string,
   encoding?: string,
+  guess = '',
 ): Promise<Doc | { folder: string } | undefined> {
   const d: any = await call('open', encoding ? { file, encoding } : file)
   if (!d?.needEncoding) return d
   const samples: Sample[] = await call('encodings', file)
-  const chosen = await chooseEncoding(samples)
+  const chosen = await chooseEncoding(samples, guess, prefs.keepEncoding)
   return chosen ? read(file, chosen) : undefined
 }
 const {
@@ -357,7 +363,11 @@ async function save(as = false, auto = false): Promise<boolean> {
   }
   const task = async () => {
     const current = view.state.doc
-    const data = { ...snapshot(), history: prefs.history }
+    const data = {
+      ...snapshot(),
+      history: prefs.history,
+      keepEncoding: prefs.keepEncoding,
+    }
     const defaultName =
       nameOf() === '未命名'
         ? (data.text.match(/^# +(.+)/m)?.[1] || '未命名').replace(
@@ -410,8 +420,11 @@ async function save(as = false, auto = false): Promise<boolean> {
     } else schedule()
     if (!auto)
       notice(
-        (data.encoding !== 'UTF-8' ? '已转换为 UTF-8 并保存 ' : '已保存 ') +
-          nameOf(),
+        (result.encoding !== 'UTF-8'
+          ? '已按 ' + result.encoding + ' 保存 '
+          : data.encoding !== 'UTF-8'
+            ? '已转换为 UTF-8 并保存 '
+            : '已保存 ') + nameOf(),
       )
     return !dirty
   }
@@ -434,13 +447,13 @@ async function mayLeave() {
   )
   return result === 1 || (result === 0 && (await save()))
 }
-async function switchTo(cmd: string, file?: string) {
+async function switchTo(cmd: string, file?: string, guess?: string) {
   if (lock) return
   lock = true
   try {
     let next: Doc | undefined
     if (cmd === 'open') {
-      const d = await read(file!)
+      const d = await read(file!, '', guess)
       if (!d) return
       if ('folder' in d) {
         openRoot(d.folder)
@@ -739,9 +752,12 @@ async function action(cmd: string, data?: any) {
       const before = revision
       await searchLibrary(
         root,
-        async (file, pos, end, version) => {
-          if (doc.file !== file) await switchTo('open', file)
+        async (file, pos, end, version, encoding) => {
+          if (doc.file !== file) await switchTo('open', file, encoding || '')
           if (doc.file !== file) return
+          // The offsets belong to the decoding the search guessed. Another
+          // choice in the picker yields other text, so nothing is selected.
+          if (encoding && doc.encoding !== encoding) return
           if (
             version === null
               ? before !== revision
@@ -754,7 +770,11 @@ async function action(cmd: string, data?: any) {
           view.dispatch({ selection: { anchor: pos, head: end } })
         },
         dirty && doc.file
-          ? { file: doc.file, text: view.state.doc.toString() }
+          ? {
+              file: doc.file,
+              text: view.state.doc.toString(),
+              encoding: doc.encoding,
+            }
           : undefined,
       )
       return
@@ -778,6 +798,8 @@ async function action(cmd: string, data?: any) {
       preferences((key) => {
         if (key === 'renderMode')
           call('renderMode', prefs.renderMode).catch(notice)
+        if (key === 'autoUpdate')
+          call('autoUpdate', prefs.autoUpdate).catch(notice)
         if (key === 'remoteEmbeds')
           call('remoteEmbeds', prefs.remoteEmbeds).catch(notice)
         if (
@@ -795,6 +817,7 @@ async function action(cmd: string, data?: any) {
           )
         )
           view.dispatch({ effects: repaint() })
+        if (key === 'keepEncoding') title()
         if (key === 'toolbar') toolbarState(view.state)
         if (key === 'readingSpeed') meter.display()
         if (dirty) schedule()
@@ -813,6 +836,7 @@ async function action(cmd: string, data?: any) {
       const chosen = await chooseEncoding(
         await call('encodings', doc.file),
         doc.encoding,
+        prefs.keepEncoding,
       )
       if (!chosen || chosen === doc.encoding) return
       const fresh = await read(doc.file, chosen)
@@ -874,7 +898,7 @@ async function action(cmd: string, data?: any) {
       call('openLogs').catch(notice)
       return
     case 'update': {
-      // The only request the program makes on its own, and only when asked.
+      // Manual check; the optional startup check runs in the main process.
       notice('正在检查更新…')
       try {
         const result = await call('update')
@@ -1179,10 +1203,19 @@ async function startup() {
     apply()
   }
   reloadThemes().catch(notice)
-  const { file, draft, renderMode, remoteEmbeds, spelling, dataDir, portable } =
-    await call('init')
+  const {
+    file,
+    draft,
+    renderMode,
+    remoteEmbeds,
+    autoUpdate,
+    spelling,
+    dataDir,
+    portable,
+  } = await call('init')
   prefs.renderMode = renderMode
   prefs.remoteEmbeds = remoteEmbeds
+  prefs.autoUpdate = autoUpdate
   embeds.remote = remoteEmbeds
   home.dir = dataDir
   home.portable = portable

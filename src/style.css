@@ -911,6 +911,13 @@ dialog > input {
   width: 100%;
   padding: 8px;
 }
+.moreResults {
+  margin: 10px 0 0;
+  padding: 6px 12px;
+}
+.moreResults[hidden] {
+  display: none;
+}
 .results small {
   display: block;
   margin: 4px 0 0;
@@ -1547,8 +1554,15 @@ dialog:has(.lightbox) .dialogTitle {
 input.cellEdit.rowSelected {
   background: color-mix(in srgb, var(--blue) 17%, var(--bg));
 }
-.tableGrid:has(.rowSelected) .tableTools {
+.tableGrid:has(.rowSelected) .tableTools,
+.tableGrid.rectActive .tableTools {
   opacity: 0;
+}
+.tableGrid th.rectSelected,
+.tableGrid td.rectSelected {
+  background: color-mix(in srgb, var(--blue) 17%, var(--bg));
+  outline: 1px solid color-mix(in srgb, var(--blue) 50%, transparent);
+  outline-offset: -1px;
 }
 .gridBar {
   position: fixed;

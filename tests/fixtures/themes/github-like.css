@@ -1,0 +1,36 @@
+:root {
+  --bg-color: #ffffff;
+  --text-color: #24292e;
+  --primary-color: #0366d6;
+  --code-bg: #f6f8fa;
+}
+#write {
+  font-family: -apple-system, 'PingFang SC', sans-serif;
+  line-height: 1.6;
+}
+#write h1,
+#write h2 {
+  border-bottom: 1px solid #eaecef;
+  padding-bottom: 0.3em;
+  margin-top: 24px;
+  color: var(--text-color);
+}
+#write a:hover {
+  color: #0256b8;
+  text-decoration: underline;
+}
+code {
+  background-color: var(--code-bg);
+  border-radius: 3px;
+  padding: 0.2em 0.4em;
+}
+table tr:nth-child(even) td {
+  background-color: #f6f8fa;
+}
+#write p {
+  background-image: url('https://tracker.example/pixel.png');
+  position: fixed;
+}
+body {
+  display: none;
+}

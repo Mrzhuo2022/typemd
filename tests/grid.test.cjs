@@ -96,3 +96,80 @@ test('resize protects non-empty cells and cancel keeps disk unchanged', async (t
   assert.equal(await win.locator('td').count(), 20)
   assert.deepEqual(err, [])
 })
+
+test('rectangular cell selection copies as TSV, protects header and clears in one undo', async (t) => {
+  const source =
+    '| A | B | C |\n| --- | --- | --- |\n| a1 | b1 | c1 |\n| a2 | b2 | c2 |\n| a3 | b3 | c3 |\n\n末尾'
+  const { win, app, press, read, until, err } = await launch(
+    t,
+    '矩形.md',
+    source,
+  )
+  // Click a1 then Shift+click b2 -> 2x2 rectangle (4 cells).
+  await win.locator('td').nth(0).click()
+  await press('Escape')
+  await win
+    .locator('td')
+    .nth(4)
+    .click({ modifiers: ['Shift'] })
+  assert.equal(await win.locator('.rectSelected').count(), 4)
+
+  // Shift+ArrowRight extends to column C -> 2 rows × 3 cols = 6 cells.
+  await press('Shift+ArrowRight')
+  assert.equal(await win.locator('.rectSelected').count(), 6)
+
+  // Ctrl+C copies rectangular TSV.
+  await press('Control+c')
+  const clip = await app.evaluate(({ clipboard }) => clipboard.readText())
+  assert.equal(clip, 'a1\tb1\tc1\na2\tb2\tc2')
+
+  // Escape clears selection.
+  await press('Escape')
+  assert.equal(await win.locator('.rectSelected').count(), 0)
+
+  // Select from header A (0,0) through b3 (row 3, col 1) -> 8 cells.
+  await win.locator('th').nth(0).click()
+  await press('Escape')
+  await win
+    .locator('td')
+    .nth(7)
+    .click({ modifiers: ['Shift'] })
+  assert.equal(await win.locator('.rectSelected').count(), 8)
+  await press('Delete')
+  await press('Control+s')
+  await until('矩形.md', '|  |  | c3 |')
+  const disk = await read('矩形.md')
+  assert.ok(
+    disk.includes(
+      '| A | B | C |\n| --- | --- | --- |\n|  |  | c1 |\n|  |  | c2 |\n|  |  | c3 |',
+    ),
+    disk.slice(0, 120),
+  )
+  // One undo restores every cleared cell at once.
+  await win.locator('.cm-content').focus()
+  await press('Control+z')
+  await press('Control+s')
+  await until('矩形.md', '| a1 | b1 | c1 |')
+  assert.equal(await read('矩形.md'), source)
+  assert.deepEqual(err, [])
+})
+
+test('Shift+click right after editing a cell without committing first keeps the anchor', async (t) => {
+  const source =
+    '| A | B | C |\n| --- | --- | --- |\n| a1 | b1 | c1 |\n| a2 | b2 | c2 |\n'
+  const { win, press, err } = await launch(t, '锚点.md', source)
+  await win.locator('td').nth(0).click()
+  await win.locator('.cellEdit').fill('已改')
+  // Do not press Enter or Escape: Shift+click b2 directly, which blurs and
+  // commits the input and rebuilds the table widget.
+  await win
+    .locator('td')
+    .nth(4)
+    .click({ modifiers: ['Shift'] })
+  await win.waitForFunction(
+    () => document.querySelectorAll('.rectSelected').length === 4,
+  )
+  assert.equal(await win.locator('td').first().innerText(), '已改')
+  await press('Escape')
+  assert.deepEqual(err, [])
+})

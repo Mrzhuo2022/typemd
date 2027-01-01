@@ -25,6 +25,7 @@ async function run() {
       gui ? '--ozone-platform=x11' : '--ozone-platform=headless',
       '--disable-gpu',
       '--remote-debugging-port=0',
+      '--typemd-no-auto-update',
       '--user-data-dir=' + dir,
       file,
     ],

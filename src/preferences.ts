@@ -23,6 +23,18 @@ const groups: { name: string; icon: string; entries: Entry[] }[] = [
       ],
       ['defaultEol', '新文档换行符', ['LF', 'CRLF']],
       [
+        'keepEncoding',
+        '非 UTF-8 文件按原编码保存',
+        bool,
+        '开启后，GBK、Big5、UTF-16 等文件保存时保留原编码与字节序标记；遇到该编码无法表示的字符会拒绝保存且不改动文件。关闭时统一写为 UTF-8。',
+      ],
+      [
+        'autoUpdate',
+        '启动时检查更新',
+        bool,
+        '启动后向 GitHub 查询最新发行版本，发现新版本时提示下载页。关闭后仅在「帮助 → 检查更新」时联网。',
+      ],
+      [
         'renderMode',
         '渲染模式',
         ['省内存', '硬件加速'],
