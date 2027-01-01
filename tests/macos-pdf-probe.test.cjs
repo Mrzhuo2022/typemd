@@ -1,15 +1,17 @@
-// Temporary probe, not part of the suite: which printToPDF setting leaves the
-// macOS export without any text?
+// Temporary probe, not part of the suite: which font lets the macOS export
+// print Chinese text? Latin text prints, Chinese text is dropped entirely.
 const test = require('node:test')
 const zlib = require('node:zlib')
 const fs = require('node:fs/promises'),
   path = require('node:path')
 const { launch } = require('./launch.cjs')
 
-const page = (latin) =>
+const app =
+  "'Segoe UI','PingFang SC','Microsoft YaHei UI','Noto Sans CJK SC',sans-serif"
+const page = (family, latin) =>
   `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><style>
 @page{size:A4;margin:18mm}
-body{font-family:${latin ? 'Helvetica,sans-serif' : '"PingFang SC","Microsoft YaHei UI",sans-serif'}}
+body{font-family:${family}}
 h1{font-size:32px}h2{font-size:24px}h3{font-size:18.71px}
 .pb{height:1px;background:#ddd;page-break-after:always}
 </style></head><body>
@@ -19,24 +21,17 @@ h1{font-size:32px}h2{font-size:24px}h3{font-size:18.71px}
 </body></html>`
 
 const variants = [
-  { name: 'hidden-tagged', show: false, offscreen: false, tagged: true },
-  { name: 'hidden-untagged', show: false, offscreen: false, tagged: false },
-  {
-    name: 'hidden-tagged-outline',
-    show: false,
-    offscreen: false,
-    tagged: true,
-    outline: true,
-  },
-  { name: 'shown-tagged', show: true, offscreen: false, tagged: true },
-  { name: 'offscreen-tagged', show: false, offscreen: true, tagged: true },
-  {
-    name: 'hidden-tagged-latin',
-    show: false,
-    offscreen: false,
-    tagged: true,
-    latin: true,
-  },
+  { name: 'app-stack', family: app },
+  { name: 'sans-serif', family: 'sans-serif' },
+  { name: 'pingfang', family: '"PingFang SC"' },
+  { name: 'heiti', family: '"Heiti SC"' },
+  { name: 'stheiti', family: 'STHeiti' },
+  { name: 'songti', family: '"Songti SC"' },
+  { name: 'stsong', family: 'STSong' },
+  { name: 'hiragino', family: '"Hiragino Sans GB"' },
+  { name: 'arial-unicode', family: '"Arial Unicode MS"' },
+  { name: 'noto', family: '"Noto Sans CJK SC"' },
+  { name: 'latin-control', family: 'Helvetica,sans-serif', latin: true },
 ]
 
 function report(bytes) {
@@ -62,13 +57,11 @@ function report(bytes) {
     'font ' + /\/Type\s*\/Font\b/.test(raw),
     'text ops ' + (body.match(/\bT[jJ]\b/g) || []).length,
     'tagged ' + raw.includes('/StructTreeRoot'),
-    'first stream: ' +
-      (streams[0] || '').replace(/\s+/g, ' ').trim().slice(0, 200),
   ].join(' | ')
 }
 
 test(
-  'macOS printToPDF probe',
+  'macOS printToPDF font probe',
   { skip: process.platform === 'darwin' ? false : 'macOS only' },
   async (t) => {
     const env = await launch(t, '探针.md', '# 甲页\n\n正文\n')
@@ -76,7 +69,7 @@ test(
       const printing = env.app.evaluate(
         async ({ BrowserWindow }, v) => {
           const view = new BrowserWindow({
-            show: v.show,
+            show: false,
             frame: false,
             skipTaskbar: true,
             width: 960,
@@ -84,7 +77,7 @@ test(
             useContentSize: true,
             enableLargerThanScreen: true,
             webPreferences: {
-              offscreen: v.offscreen,
+              offscreen: false,
               sandbox: true,
               contextIsolation: true,
               nodeIntegration: false,
@@ -92,18 +85,40 @@ test(
               spellcheck: false,
             },
           })
+          const protocol = view.webContents.debugger
           try {
             const wc = view.webContents
             await wc.loadURL(
               'data:text/html;charset=utf-8,' + encodeURIComponent(v.html),
             )
             await wc.executeJavaScript('document.fonts.ready.then(()=>true)')
+            // The fonts Chromium actually resolved for the heading text.
+            protocol.attach('1.3')
+            await protocol.sendCommand('DOM.enable')
+            await protocol.sendCommand('CSS.enable')
+            const { root } = await protocol.sendCommand('DOM.getDocument')
+            const fonts = []
+            for (const selector of ['h1', 'p']) {
+              const { nodeId } = await protocol.sendCommand(
+                'DOM.querySelector',
+                { nodeId: root.nodeId, selector },
+              )
+              const found = await protocol.sendCommand(
+                'CSS.getPlatformFontsForNode',
+                { nodeId },
+              )
+              for (const f of found.fonts)
+                fonts.push(
+                  selector + ':' + f.postScriptName + '/' + f.glyphCount,
+                )
+            }
+            protocol.detach()
             const bytes = await wc.printToPDF({
               printBackground: true,
               pageSize: 'A4',
               landscape: false,
-              generateDocumentOutline: !!v.outline,
-              generateTaggedPDF: !!v.tagged,
+              generateDocumentOutline: false,
+              generateTaggedPDF: true,
               margins: {
                 top: 18 / 25.4,
                 bottom: 18 / 25.4,
@@ -114,25 +129,27 @@ test(
               headerTemplate: '<span></span>',
               footerTemplate: '<span></span>',
             })
-            return bytes.toString('base64')
+            return { pdf: bytes.toString('base64'), fonts }
           } finally {
+            if (protocol.isAttached()) protocol.detach()
             if (!view.isDestroyed()) view.destroy()
           }
         },
-        { ...v, html: page(v.latin) },
+        { ...v, html: page(v.family, v.latin) },
       )
       let line
       try {
-        const bytes = Buffer.from(
-          await Promise.race([
-            printing,
-            new Promise((_, reject) =>
-              setTimeout(() => reject(Error('timeout after 30s')), 30000),
-            ),
-          ]),
-          'base64',
-        )
-        line = report(bytes)
+        const result = await Promise.race([
+          printing,
+          new Promise((_, reject) =>
+            setTimeout(() => reject(Error('timeout after 30s')), 30000),
+          ),
+        ])
+        const bytes = Buffer.from(result.pdf, 'base64')
+        line =
+          report(bytes) +
+          ' | platform fonts: ' +
+          (result.fonts.join(', ') || 'none')
         if (process.env.TYPEMD_EXPORT_INSPECT)
           await fs.writeFile(
             path.join(
