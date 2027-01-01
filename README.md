@@ -19,7 +19,7 @@ TypeMD 是一款使用 Electron 和 CodeMirror 6 编写的本地 Markdown 桌面
 - 非 UTF-8 文件可选择编码打开，保存时统一写为 UTF-8。
 - 文件树、大纲、快速打开、文件夹正文搜索和拼写检查。
 - 四套主题与跟随系统模式、专注和打字机模式、可自定义的快捷键、可导入 CSS 主题。
-- 支持 Windows、macOS 和 Linux，Windows 另有解压即用的便携版。
+- 支持 Windows 和 Linux，Windows 另有解压即用的便携版。
 
 ## 下载与安装
 
@@ -30,9 +30,8 @@ TypeMD 是一款使用 Electron 和 CodeMirror 6 编写的本地 Markdown 桌面
 | Windows x64 | `TypeMD Setup x.y.z.exe` | NSIS 安装程序，可选择安装目录。构建未使用代码签名证书，首次运行可能出现系统提示 |
 | Windows x64 便携版 | `TypeMD-x.y.z-win-x64-portable.zip` | 解压即用，不需要安装和管理员权限。设置、草稿和日志保存在程序旁的 `data` 文件夹，整个文件夹可以移动；所在位置无法写入时改用用户数据目录。不注册文件关联 |
 | Linux x64 | `TypeMD-x.y.z.AppImage` | 需要桌面环境与 Electron 运行库（GTK、NSS、NSPR） |
-| macOS | `TypeMD-x.y.z-arm64-mac.zip`、`TypeMD-x.y.z-mac.zip` | 未做 Developer ID 签名和公证，系统可能阻止启动；建议在 macOS 上从源码运行或自行构建 |
 
-macOS 与 Linux 的产物主要在无界面和虚拟环境中验证，真机上的字体渲染和输入法表现可能不同，详见[验证记录](docs/verification.md)。
+Linux 产物主要在无界面和虚拟环境中验证，真机上的字体渲染和输入法表现可能不同，详见[验证记录](docs/verification.md)。
 
 ## 从源码运行
 
@@ -69,12 +68,11 @@ Linux 无界面环境可用 `xvfb-run -a npm test`。设置 `TYPEMD_PANDOC` 为 
 npm run pack                        # 当前系统的解包目录
 npm run dist -- --publish never     # 当前平台的安装包
 npm run dist:linux                  # 在 Windows 上交叉生成 Linux x64 压缩包，需要 Python 3
-npm run dist:mac-cross              # 在 Linux 或 WSL 上生成未签名的 Mac 测试包
 npm run dist:portable               # 生成 Windows 便携版压缩包，需要 Python 3
 npm run notices                     # 重新生成第三方许可清单
 ```
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) 在每次推送和合并请求时运行类型、格式与第三方许可检查（Ubuntu），并在三个操作系统上运行桌面测试；[`.github/workflows/desktop.yml`](.github/workflows/desktop.yml) 在推送 `v*` 标签时构建三个平台的产物。
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) 在每次推送和合并请求时运行类型、格式与第三方许可检查（Ubuntu），并在 Windows 与 Ubuntu 上运行桌面测试；[`.github/workflows/desktop.yml`](.github/workflows/desktop.yml) 在推送 `v*` 标签时构建两个平台的产物。
 
 ## 详细功能
 
@@ -94,7 +92,7 @@ npm run notices                     # 重新生成第三方许可清单
 - 列表中的 Tab 和 Shift+Tab 会连同子项一起调整层级，按顺序编号的同级项目会重新编号。Ctrl+Enter 可以切换当前任务或一组选中任务的完成状态。
 - 「段落 → 提示块」把光标所在的段落变成 GitHub 风格的提示块（`> [!NOTE]`），再次执行恢复为普通段落；光标在引用块里时，整段引用变成提示块。类型词可以直接改成 TIP、IMPORTANT、WARNING 或 CAUTION。
 - 勾选任务会直接修改原文。将鼠标停在脚注标号上可预览正文，也能补充缺失的定义。按 Ctrl 或 Command 并单击标号跳到脚注，单击脚注旁的回转箭头返回对应引用。
-- 点击左下角拼写按钮或使用「编辑 → 拼写检查」。默认关闭。Windows 和 Linux 首次选择语言可能需要联网下载词典，macOS 使用系统语言。右键单击有拼写提示的词可选择建议或加入词典。个人词典的移除操作即时生效。[查看设置](docs/images/spelling.png)。
+- 点击左下角拼写按钮或使用「编辑 → 拼写检查」。默认关闭。Windows 和 Linux 首次选择语言可能需要联网下载词典。右键单击有拼写提示的词可选择建议或加入词典。个人词典的移除操作即时生效。[查看设置](docs/images/spelling.png)。
 - 点击右下角字数，即可在当前位置查看选区与全文统计。单击面板外关闭。点击其中任一行切换显示，阅读速度可在偏好设置中调整。
 - 文件树支持新建、复制、重命名、拖动到其他文件夹、撤销最近一次移动或重命名。右键菜单可以置顶常用文件夹或将文件移到回收站。「文件夹选项」菜单可以显示隐藏文件和文件夹，也可以列出图片等非 Markdown 文件；这些文件单击时在文件管理器中显示，不会被当作文档打开。`node_modules` 始终不显示。
 - 在「偏好设置 → 编辑器」提供智能引号、破折号和省略号。默认关闭。「仅排版」会保留文档里的原始符号，阅读和带样式导出时显示排版符号。「输入时转换」会修改新输入的文字，可按 Ctrl+Z 退回刚才键入的符号。可选 “”、「」 和 «»。代码、公式、YAML 以及源代码模式不做输入转换。
@@ -148,7 +146,7 @@ npm run notices                     # 重新生成第三方许可清单
 - 在「视图」菜单可将当前窗口置顶。另开的文档窗口各自控制。窗口的大小、位置、最大化和全屏状态会自动记住，下次启动时恢复。显示器断开导致位置不可见时回到默认大小。
 - 在「视图」菜单可放大、缩小或恢复实际大小，也可按住 Ctrl 滚动鼠标滚轮调整正文字号；松开后滚轮恢复文档滚动。
 - 在「主题」菜单可导入 CSS，支持常见颜色、字体和部分 `#write` 选择器。外部资源和页面布局规则会被过滤。偏好设置可让 HTML、PDF 和长图导出沿用当前主题。
-- Windows 默认使用省内存模式，Linux 和 macOS 默认使用硬件加速。前者减少 JavaScript 堆的空余空间，后者保留常规编译优化并限制新生代增长。可在「偏好设置 → 通用 → 渲染模式」切换，退出全部窗口并重新启动应用后生效。软件渲染会把部分负载转给 CPU，若高分辨率屏幕或图片密集文档滚动不流畅，可改用硬件加速。
+- Windows 默认使用省内存模式，Linux 默认使用硬件加速。前者减少 JavaScript 堆的空余空间，后者保留常规编译优化并限制新生代增长。可在「偏好设置 → 通用 → 渲染模式」切换，退出全部窗口并重新启动应用后生效。软件渲染会把部分负载转给 CPU，若高分辨率屏幕或图片密集文档滚动不流畅，可改用硬件加速。
 
 ![开启无缝窗口、专注模式和打字机模式](docs/images/writing.png)
 
@@ -188,11 +186,11 @@ npm run notices                     # 重新生成第三方许可清单
 | 专注、打字机、全屏 | F8、F9、F11 |
 | 放大、缩小、实际大小 | Ctrl+Shift+=、Ctrl+Shift+-、Ctrl+Shift+0 |
 
-macOS 通常将 Ctrl 换成 Command。快速打开用 Command+Shift+O，插入表格用 Command+Option+T，查找下一个用 Command+G。进入「帮助 → 快捷键一览」，可按名称、分组或按键过滤命令。点击快捷键录入新组合，按 Delete 取消绑定，按 Esc 取消录入。「恢复」可单独还原该项。常用的系统剪贴板与撤销操作沿用默认快捷键。
+进入「帮助 → 快捷键一览」，可按名称、分组或按键过滤命令。点击快捷键录入新组合，按 Delete 取消绑定，按 Esc 取消录入。「恢复」可单独还原该项。常用的系统剪贴板与撤销操作沿用默认快捷键。
 
 ## 与 Typora 的对比
 
-TypeMD 以 Typora 的官方说明为参照逐项核对了编辑动作、代码与拼写、表格、窗口、资源和文件，结果见[功能对照](docs/typora-comparison.md)。两者仍有差异，例如 macOS 系统文档版本服务、复杂文档转换、远程图片预览（默认不加载）、第三方主题的完整布局；`<iframe>` 和网络音视频也需要在偏好设置中允许。Typora 是 Abner Lee 的产品，本项目与 Typora 没有关联。性能实测与已知限制见[验证记录](docs/verification.md)。
+TypeMD 以 Typora 的官方说明为参照逐项核对了编辑动作、代码与拼写、表格、窗口、资源和文件，结果见[功能对照](docs/typora-comparison.md)。两者仍有差异，例如复杂文档转换、远程图片预览（默认不加载）、第三方主题的完整布局；`<iframe>` 和网络音视频也需要在偏好设置中允许。Typora 是 Abner Lee 的产品，本项目与 Typora 没有关联。性能实测与已知限制见[验证记录](docs/verification.md)。
 
 ## 项目结构
 
@@ -227,4 +225,4 @@ TypeMD 以 [MIT 许可证](LICENSE)发布。随安装包分发的第三方组件
 
 ## English
 
-TypeMD is a local-first Markdown desktop editor built with Electron and CodeMirror 6. Files stay as plain UTF-8 text where they are, nothing is uploaded, and the UI is in Chinese. It offers live rendering with tables, KaTeX math with numbering, Mermaid diagrams, fenced-code tools, GitHub-style alerts, raw HTML and local audio/video, image management, export to PDF, HTML, Word and long images, import from Word and HTML, optional Pandoc conversion with custom commands, crash-safe file writing, crash logs, and Windows, macOS and Linux builds, plus a portable Windows zip that keeps its data beside the program. Updates are never fetched on their own: a menu item asks GitHub for the latest release only when you click it. Its feature set is modelled on Typora, but it is an independent implementation with no affiliation. See [CONTRIBUTING.md](CONTRIBUTING.md) for development and testing, and [docs/typora-comparison.md](docs/typora-comparison.md) for the feature comparison. Released under the MIT license.
+TypeMD is a local-first Markdown desktop editor built with Electron and CodeMirror 6. Files stay as plain UTF-8 text where they are, nothing is uploaded, and the UI is in Chinese. It offers live rendering with tables, KaTeX math with numbering, Mermaid diagrams, fenced-code tools, GitHub-style alerts, raw HTML and local audio/video, image management, export to PDF, HTML, Word and long images, import from Word and HTML, optional Pandoc conversion with custom commands, crash-safe file writing, crash logs, and Windows and Linux builds, plus a portable Windows zip that keeps its data beside the program. Updates are never fetched on their own: a menu item asks GitHub for the latest release only when you click it. Its feature set is modelled on Typora, but it is an independent implementation with no affiliation. See [CONTRIBUTING.md](CONTRIBUTING.md) for development and testing, and [docs/typora-comparison.md](docs/typora-comparison.md) for the feature comparison. Released under the MIT license.

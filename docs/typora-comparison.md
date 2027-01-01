@@ -1,6 +1,6 @@
 # TypeMD 0.10.0 与 Typora 功能对照
 
-这次以 Typora 的官方说明、快捷键表、表格截图、代码块和拼写检查说明为参照。本机没有安装 Typora，未进行双应用同屏操作、像素比对或内存竞赛。下表的验证对象是 TypeMD。Windows 和 Linux 上用 Ctrl，macOS 通常用 Command，个别组合见「帮助 → 快捷键一览」。
+这次以 Typora 的官方说明、快捷键表、表格截图、代码块和拼写检查说明为参照。本机没有安装 Typora，未进行双应用同屏操作、像素比对或内存竞赛。下表的验证对象是 TypeMD。Windows 和 Linux 上用 Ctrl，个别组合见「帮助 → 快捷键一览」。
 
 ## 编辑动作
 
@@ -27,7 +27,7 @@
 | [创建和离开代码块](https://support.typora.io/Code-Fences/) | 使用 Ctrl+Shift+K 或输入围栏并回车。块内按 Ctrl+A 先选择代码，Ctrl+Enter 跳出，右下角可复制 | [键盘测试](../tests/writing.test.cjs)核对退出后继续输入。「偏好设置 → 编辑器」的默认代码语言可选固定语言或上次使用，应用范围可限定菜单和快捷键或手动输入围栏；手动指定的语言始终优先，自动补上的语言可用退格移除 |
 | [代码自动缩进](https://support.typora.io/Code-Fences/) | 右键或打开[代码工具菜单](images/code-tools.png)，可处理选中行或整块。可选择将 Shift+Tab 用于自动缩进 | 用 JavaScript 测试整块和选区、一步撤销、跨块保护与未知语言。代码解析运行在按需启动的线程，作业完成即结束。具体缩进取决于语言包 |
 | 代码语言、注释和行号 | 右下角过滤语言候选，方向键选择，回车或 Tab 确认。Ctrl+Alt+/ 切换注释，右键可切换行号 | [代码测试](../tests/code-tools.test.cjs)和[交互样稿](samples/代码练习.md)。代码块默认自动折行；在代码块菜单或偏好设置关闭「代码块自动换行」后，长行在代码块内独立横向滚动，语言选择和工具栏保持可见 |
-| [拼写检查](https://support.typora.io/Spellcheck/) | 在编辑菜单、偏好设置或状态栏打开[拼写面板](images/spelling.png)。默认关闭，启用后跳过源码、行内代码与围栏代码 | 使用 [Electron 拼写服务](https://www.electronjs.org/docs/latest/tutorial/spellchecker)。Windows 和 Linux 可选一种语言，可移除个人词条。macOS 跟随系统。[测试](../tests/spelling.test.cjs)使用模拟的右键建议，未验证在线词典下载、实际纠错覆盖率或原版的下载进度界面 |
+| [拼写检查](https://support.typora.io/Spellcheck/) | 在编辑菜单、偏好设置或状态栏打开[拼写面板](images/spelling.png)。默认关闭，启用后跳过源码、行内代码与围栏代码 | 使用 [Electron 拼写服务](https://www.electronjs.org/docs/latest/tutorial/spellchecker)。Windows 和 Linux 可选一种语言，可移除个人词条。[测试](../tests/spelling.test.cjs)使用模拟的右键建议，未验证在线词典下载、实际纠错覆盖率或原版的下载进度界面 |
 
 ## 表格
 
@@ -50,7 +50,7 @@
 - 文件编码：非 UTF-8 文件打开时列出各编码的解码样例供选择，带字节序标记的 UTF-16 直接打开，保存时转换为 UTF-8。原版保存时保留原编码。[编码用例](../tests/encoding.test.cjs)。
 - 崩溃日志：启动信息、编辑进程异常退出、子进程崩溃、主进程异常和编辑器脚本错误写入用户数据目录下的 `logs`，按天保留最近 10 天，不含文档内容；崩溃提示框与「帮助」菜单可打开该文件夹。[日志用例](../tests/logs.test.cjs)。
 - Windows 便携版：解压即用，设置、草稿、本地历史和日志保存在程序旁的 `data` 文件夹并随程序移动，位置无法写入时改用系统目录；「关于」对话框显示当前数据目录。原版没有便携版。[便携版用例](../tests/portable.test.cjs)。
-- 图片预览复用可见图片的本地资源，HTML 导出仍可内嵌图片。远程图片默认不加载。单击图片在全窗口查看，Ctrl 或 Shift 单击进入源码，[查看器用例](../tests/viewer.test.cjs)。主题选择器、第三方格式转换保真度和 macOS 系统版本服务仍有差异。
+- 图片预览复用可见图片的本地资源，HTML 导出仍可内嵌图片。远程图片默认不加载。单击图片在全窗口查看，Ctrl 或 Shift 单击进入源码，[查看器用例](../tests/viewer.test.cjs)。主题选择器、第三方格式转换保真度仍有差异。
 - [原始 HTML](https://support.typora.io/HTML/)：HTML 块、行内标签、实体和本地音视频在编辑器中渲染，注释显示为占位，脚本、样式表和表单控件保留为源码，类名、id 和布局 CSS 被过滤。容器标签之间的 Markdown 照常渲染。导出保留 HTML 并做同样的清理，Word 按子内容排布容器。[HTML 用例](../tests/html.test.cjs)。原版直接显示 `<iframe>` 和远程媒体；TypeMD 默认不加载，可在「偏好设置 → 图片」允许，开启后 iframe 仅接受 https 地址并在沙箱中运行，页面安全策略随该选择由响应头下发。
 
 性能、平台覆盖和已知限制见[验证记录](verification.md)。

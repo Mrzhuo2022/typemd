@@ -30,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        os: [windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
@@ -53,29 +53,7 @@ jobs:
           curl.exe -fsSL -o pandoc.zip https://github.com/jgm/pandoc/releases/download/3.15/pandoc-3.15-windows-x86_64.zip
           Expand-Archive pandoc.zip -DestinationPath pandoc
           "TYPEMD_PANDOC=$PWD\pandoc\pandoc-3.15\pandoc.exe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-      - if: runner.os == 'macOS'
-        run: |
-          case "$(uname -m)" in
-            arm64) file=pandoc-3.15-arm64-macOS.zip; dir=pandoc-3.15-arm64 ;;
-            *) file=pandoc-3.15-x86_64-macOS.zip; dir=pandoc-3.15-x86_64 ;;
-          esac
-          curl -fsSL -o pandoc.zip "https://github.com/jgm/pandoc/releases/download/3.15/$file"
-          unzip -q pandoc.zip -d pandoc
-          echo "TYPEMD_PANDOC=$PWD/pandoc/$dir/bin/pandoc" >> "$GITHUB_ENV"
-      # macOS prints a tagged PDF without an outline, which the export repairs
-      # from the structure tree; keep what it printed so a failure can be read.
-      - if: runner.os == 'macOS'
-        name: Keep exported files for inspection
-        run: |
-          mkdir -p "$RUNNER_TEMP/inspect"
-          echo "TYPEMD_EXPORT_INSPECT=$RUNNER_TEMP/inspect" >> "$GITHUB_ENV"
       - if: runner.os == 'Linux'
         run: xvfb-run -a npm test
       - if: runner.os != 'Linux'
         run: npm test
-      - if: failure() && runner.os == 'macOS'
-        uses: actions/upload-artifact@v4
-        with:
-          name: macos-export-inspect
-          path: ${{ runner.temp }}/inspect
-          if-no-files-found: ignore
