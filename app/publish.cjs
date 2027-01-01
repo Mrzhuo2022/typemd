@@ -1,4 +1,4 @@
-const { BrowserWindow } = require('electron')
+const { app, BrowserWindow } = require('electron')
 const { randomUUID } = require('node:crypto')
 const jobs = new Map()
 
@@ -83,40 +83,54 @@ async function publish({ html, ext, options = {} }) {
   const width = [640, 800, 960, 1080, 1280, 1600].includes(options.width)
     ? options.width
     : 960
-  const view = new BrowserWindow({
-    show: false,
-    frame: false,
-    skipTaskbar: true,
-    width,
-    height: 600,
-    useContentSize: true,
-    enableLargerThanScreen: true,
-    webPreferences: {
-      // A hidden native window can stop submitting frames when occluded.
-      offscreen: ext !== 'pdf',
-      sandbox: true,
-      contextIsolation: true,
-      nodeIntegration: false,
-      backgroundThrottling: false,
-      spellcheck: false,
-    },
-  })
-  const key = '/' + randomUUID()
-  jobs.set(key, html)
+  // The PDF outline is taken from an accessibility tree snapshot of the page,
+  // and nothing asks for that tree on a hidden macOS window: two CI runs
+  // produced no outline there. Borrow accessibility support for the export
+  // and put the previous state back afterwards.
+  const a11y =
+    ext === 'pdf' && !!options.outline && !app.isAccessibilitySupportEnabled()
+  if (a11y) app.setAccessibilitySupportEnabled(true)
   try {
-    const wc = view.webContents
-    wc.setWindowOpenHandler(() => ({ action: 'deny' }))
-    wc.on('will-navigate', (event) => event.preventDefault())
-    await wc.loadURL('typemd://publish' + key)
-    await wc.executeJavaScript(
-      'Promise.all([document.fonts.ready,...Array.from(document.images,i=>i.decode().catch(()=>null))]).then(()=>true)',
-    )
-    return ext === 'pdf'
-      ? await pdf(wc, options)
-      : await capture(wc, width, ext, options.quality)
+    const view = new BrowserWindow({
+      show: false,
+      frame: false,
+      skipTaskbar: true,
+      width,
+      height: 600,
+      useContentSize: true,
+      enableLargerThanScreen: true,
+      webPreferences: {
+        // A hidden native window can stop submitting frames when occluded.
+        offscreen: ext !== 'pdf',
+        sandbox: true,
+        contextIsolation: true,
+        nodeIntegration: false,
+        backgroundThrottling: false,
+        spellcheck: false,
+      },
+    })
+    const key = '/' + randomUUID()
+    jobs.set(key, html)
+    try {
+      const wc = view.webContents
+      wc.setWindowOpenHandler(() => ({ action: 'deny' }))
+      wc.on('will-navigate', (event) => event.preventDefault())
+      await wc.loadURL('typemd://publish' + key)
+      // The snapshot reads the laid-out page, so lay it out and give the
+      // window two frames to submit before printing. A window that submits
+      // none still prints after the short wait.
+      await wc.executeJavaScript(
+        'Promise.all([document.fonts.ready,...Array.from(document.images,i=>i.decode().catch(()=>null))]).then(()=>{void document.documentElement.offsetHeight;return new Promise(r=>{const done=()=>r(true);requestAnimationFrame(()=>requestAnimationFrame(done));setTimeout(done,500)})})',
+      )
+      return ext === 'pdf'
+        ? await pdf(wc, options)
+        : await capture(wc, width, ext, options.quality)
+    } finally {
+      jobs.delete(key)
+      if (!view.isDestroyed()) view.destroy()
+    }
   } finally {
-    jobs.delete(key)
-    if (!view.isDestroyed()) view.destroy()
+    if (a11y) app.setAccessibilitySupportEnabled(false)
   }
 }
 module.exports = { page, publish }

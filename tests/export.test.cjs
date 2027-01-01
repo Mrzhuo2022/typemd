@@ -132,15 +132,30 @@ test('manual page breaks, landscape paper, PDF bookmarks and isolated output win
     'PDF 页脚显示页码和总页数': true,
     'PDF 页边距（毫米）': 20,
   })
+  const a11y = await app.evaluate(({ app }) =>
+    app.isAccessibilitySupportEnabled(),
+  )
   const bytes = await output(env, 'pdf', '%PDF')
   const raw = bytes.toString('latin1')
   assert.match(raw, /\/MediaBox\s*\[0 0 792 612\]/)
   assert.equal(raw.match(/\/Type\s*\/Page\b/g)?.length, 2)
-  // Two macOS CI runs produced no outline for this document. Until the
-  // cause is known it is reported there and required elsewhere.
+  // macOS produced no outline in two CI runs. The export now enables
+  // accessibility for the print; report there until a run confirms it.
   if (process.platform === 'darwin')
-    t.diagnostic('PDF outlines: ' + (raw.includes('/Outlines') ? 'yes' : 'no'))
+    t.diagnostic(
+      'PDF outlines: ' +
+        (raw.includes('/Outlines') ? 'yes' : 'no') +
+        ', structure tree: ' +
+        (raw.includes('/StructTreeRoot') ? 'yes' : 'no') +
+        ', headings: ' +
+        (raw.match(/\/S\s*\/H[1-6]?\b/g)?.length ?? 0),
+    )
   else assert.ok(raw.includes('/Outlines'))
+  // Accessibility support is only borrowed for the export.
+  assert.equal(
+    await app.evaluate(({ app }) => app.isAccessibilitySupportEnabled()),
+    a11y,
+  )
   assert.equal(
     await app.evaluate(
       ({ BrowserWindow }) => BrowserWindow.getAllWindows().length,
