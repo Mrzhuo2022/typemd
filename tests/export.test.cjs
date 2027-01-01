@@ -3,6 +3,7 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 const fs = require('node:fs/promises'),
   path = require('node:path')
+const zlib = require('node:zlib')
 const JSZip = require('jszip')
 const text = require('./export-fixture.cjs')
 const { add } = require('../app/outline.cjs')
@@ -60,6 +61,31 @@ function structure(raw) {
       lines.push(n + ' ' + text.slice(0, 300))
   }
   return lines
+}
+// Text-showing operators in the page content streams, so a PDF that printed
+// no text at all cannot pass: fonts and glyphs can be missing while the page
+// geometry, the tags and the bookmarks all look right.
+function textOperators(raw) {
+  let count = 0
+  for (const m of raw.matchAll(/stream\r?\n/g)) {
+    const dict = raw.slice(raw.lastIndexOf('obj', m.index), m.index)
+    if (/\/Length1|\/Subtype\s*\/Image/.test(dict)) continue
+    const end = raw.indexOf('endstream', m.index)
+    if (end < 0) continue
+    const data = Buffer.from(raw.slice(m.index + m[0].length, end), 'latin1')
+    let body
+    try {
+      body = zlib.inflateSync(data).toString('latin1')
+    } catch {
+      body = data.toString('latin1')
+    }
+    count += body.match(/\bT[jJ]\b/g)?.length ?? 0
+  }
+  return count
+}
+function assertText(raw) {
+  assert.ok(/\/Type\s*\/Font\b/.test(raw), 'PDF has no font resource')
+  assert.ok(textOperators(raw) > 0, 'PDF has no text operator')
 }
 async function settings({ win, action }, values) {
   await action('settings')
@@ -190,6 +216,7 @@ test('manual page breaks, landscape paper, PDF bookmarks and isolated output win
   })
   const bytes = await output(env, 'pdf', '%PDF')
   const raw = bytes.toString('latin1')
+  assertText(raw)
   assert.match(raw, /\/MediaBox\s*\[0 0 792 612\]/)
   assert.equal(raw.match(/\/Type\s*\/Page\b/g)?.length, 2)
   assert.ok(raw.includes('/Outlines'))
@@ -268,6 +295,7 @@ test('bookmarks are added to a tagged PDF that Chromium left without an outline'
   // Nothing is added when the titles do not match the document.
   assert.equal(add(bytes, [[1, '甲页']]), null)
   assert.equal(add(bytes, []), null)
+  assertText(raw)
   assert.deepEqual(env.err, [])
 })
 test('PNG and JPEG fit full document at requested width beyond screen height', async (t) => {
