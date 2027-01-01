@@ -22,6 +22,7 @@ const library = require('./library.cjs')
 const themes = require('./themes.cjs')
 const conversion = require('./conversion.cjs')
 const publishing = require('./publish.cjs')
+const updater = require('./update.cjs')
 // Must run before anything asks for the user data directory.
 const home = require('./portable.cjs').userData(app)
 app.setPath('userData', home.dir)
@@ -345,6 +346,8 @@ ipcMain.handle('command', async (event, cmd, d) => {
     case 'openLogs':
       await fs.mkdir(logs.dir(), { recursive: true })
       return shell.openPath(logs.dir())
+    case 'update':
+      return updater.check()
     case 'remoteEmbeds':
       await files.atomic(remotePref, d ? '允许' : '')
       remoteEmbeds = !!d

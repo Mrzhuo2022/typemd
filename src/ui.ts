@@ -246,6 +246,7 @@ const menus: Record<string, Item[]> = {
     ['guide', 'Markdown 写作指南'],
     ['keys', '快捷键一览'],
     ['openLogs', '打开日志文件夹'],
+    ['update', '检查更新…'],
     ['about', '关于 TypeMD'],
   ],
 }

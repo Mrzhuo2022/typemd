@@ -2,6 +2,12 @@
 
 本文件记录 TypeMD 各版本的变化，格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 未发布
+
+### 新增
+
+- 「帮助 → 检查更新」：仅在点击时向 GitHub 查询最新发行版本，提示当前是否为最新版本，发现新版本后可打开下载页；不会自动下载或安装。
+
 ## 0.10.0 - 2026-12-30
 
 首个以 MIT 许可证公开的版本。

@@ -873,6 +873,34 @@ async function action(cmd: string, data?: any) {
     case 'openLogs':
       call('openLogs').catch(notice)
       return
+    case 'update': {
+      // The only request the program makes on its own, and only when asked.
+      notice('正在检查更新…')
+      try {
+        const result = await call('update')
+        if (!result.newer) {
+          await ask(
+            'TypeMD 已是最新版本',
+            ['确定'],
+            '当前版本 ' + result.current,
+          )
+          return
+        }
+        const choice = await ask(
+          '发现新版本 ' + result.latest,
+          ['下载', '取消'],
+          '当前版本 ' + result.current + '。下载页将在浏览器中打开。',
+        )
+        if (choice === 0) await call('link', result.url)
+      } catch (error) {
+        const reason = String((error as Error)?.message || error).replace(
+          /^Error invoking remote method .*?: Error: /,
+          '',
+        )
+        await ask('无法检查更新', ['确定'], reason)
+      }
+      return
+    }
     case 'source':
       source()
       break
